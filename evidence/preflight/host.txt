@@ -1,0 +1,18 @@
+utc=2026-12-12T22:02:53Z
+os=Debian GNU/Linux 13 (trixie) x86_64
+kernel=6.18.64
+python=Python 3.12.14
+node=v24.22.3
+git=git version 2.56.1
+cpu=5
+memory=17.6 GiB
+disk=size=32G available=27G
+docker-client=Docker version 29.9.2, build a82e528
+docker-compose=2.40.3
+docker-daemon=server=29.9.2 driver=vfs cgroup=2
+git-identity=Convert Your Bets
+convertyourcodes@gmail.com
+current_observation_utc=2026-12-12T22:47:28.261547+00:00
+current_memory=17GiB total available=15GiB swap=0
+current_workspace_disk=31G available=27G
+nvidia_smi=not_installed

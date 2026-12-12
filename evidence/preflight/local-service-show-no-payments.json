@@ -1,0 +1,5 @@
+{
+  "error": "the document at http://127.0.0.1:8765/services.json has no gamma payment signed with btauth/1",
+  "help": "its publisher has to fix this; `btcli service list` shows the services that work",
+  "code": "unusable"
+}

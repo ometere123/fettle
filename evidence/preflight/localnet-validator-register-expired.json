@@ -1,0 +1,20 @@
+{
+  "success": false,
+  "message": "the MEV shield accepted the encrypted submission, but the decrypted extrinsic was not included before its era expired",
+  "block_hash": "0xfba8b868206ed3b499837a719a0ef15542cf6eed8ce53c8554c0742aea910360",
+  "extrinsic_id": "1879-0002",
+  "fee_tao": 0.000113298,
+  "error": {
+    "message": "the MEV shield accepted the encrypted submission, but the decrypted extrinsic was not included before its era expired",
+    "name": "ShieldInnerExpired",
+    "code": "expired",
+    "remediation": "the carrier paid its fee; submit again to retry the inner transaction"
+  },
+  "data": {
+    "shield_carrier_extrinsic_hash": "0xdbf041c0519bd5da5085a919594321b54315bb1b0d000d2e2fe6f209401c9a2a",
+    "shielded": true,
+    "inner_extrinsic_hash": "0xbefa301c56aa5f38f61732f939153975cdfb26dad8b7c00df498ed24d978ee14",
+    "shield_carrier_fee_rao": 113298,
+    "shield_inner_fee_rao": 0
+  }
+}

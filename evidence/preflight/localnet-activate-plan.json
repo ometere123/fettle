@@ -1,0 +1,22 @@
+{
+  "op": "start_call",
+  "summary": "activate subnet 2",
+  "signer": "coldkey",
+  "signer_address": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+  "args": {
+    "netuid": 2
+  },
+  "fee_tao": 0.000172344,
+  "shielded": false,
+  "spend_tao": null,
+  "spend_unbounded": false,
+  "effects": [
+    "activate subnet 2"
+  ],
+  "warnings": [],
+  "violations": [],
+  "ok": true,
+  "preview": {},
+  "docs_url": "https://www.bittensor.com/docs/tx/start-call",
+  "command": "btcli hparams start --netuid 2 --network local --wallet localnet-alice --wallet-hotkey owner --wallet-path .runtime/wallets"
+}

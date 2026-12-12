@@ -1,0 +1,9 @@
+Network: Bittensor mainnet (Finney)
+Command: .venv/bin/btcli query timestamp --network finney --json
+Observed: 2026-12-12T22:00:00Z, block 9709045, exit 0
+
+Network: Bittensor public testnet
+Command: .venv/bin/btcli query timestamp --network test --json
+Observed: 2026-12-12T22:00:00Z, block 8647386, exit 0
+
+Scope: timestamp reads only. No writes, funding, balances or service calls were performed.

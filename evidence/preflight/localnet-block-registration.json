@@ -1,0 +1,11 @@
+{
+  "number": 3,
+  "hash": "0xc841bba1e12b4374b3b17324c25778cf3398c79377c5b3bbafd60a02f66e18f6",
+  "timestamp": "2026-12-12T22:20:24+00:00",
+  "extrinsics": [
+    "Timestamp.set",
+    "MevShield.announce_next_key",
+    "SubtensorModule.register_network"
+  ],
+  "explorer_url": null
+}

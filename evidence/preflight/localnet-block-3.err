@@ -1,0 +1,5 @@
+Usage: btcli query block-info [OPTIONS]
+Try 'btcli query block-info -h' for help.
+╭─ Error ──────────────────────────────────────────────────────────────────────╮
+│ Got unexpected extra argument(s) (3)                                         │
+╰──────────────────────────────────────────────────────────────────────────────╯

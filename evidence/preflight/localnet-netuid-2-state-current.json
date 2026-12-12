@@ -1,0 +1,15 @@
+{
+  "netuid": 2,
+  "name": null,
+  "symbol": "β",
+  "owner_coldkey": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+  "owner_hotkey": "5CSDzHRUKqMc4NDVGtTnvrR42ishFoEqRqh6pmVJ2nRZmYkj",
+  "registered_at": 3,
+  "tempo": 360,
+  "burn_tao": 0.890898688,
+  "neurons": 3,
+  "state": "started",
+  "pool_emission_enabled": true,
+  "max_neurons": 256,
+  "identity": null
+}

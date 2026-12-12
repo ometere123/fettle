@@ -1,0 +1,7 @@
+workspace=/workspace
+initial_state=empty; no .git directory, no source or project files
+origin=https://github.com/ometere123/fettle.git
+remote_repository=public, empty, size=0; GitHub API listed main as default but no branches or contents
+remote_permission=GitHub API reported admin/push for the authenticated repository context
+local_git=initialized main branch; origin added; remote push not attempted
+effective_git_identity=Convert Your Bets <convertyourcodes@gmail.com>

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fettle.dev/schemas/project-manifest.v1.json",
+  "title": "Fettle project manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "name", "kind", "network", "revision", "task_schema", "response_schema", "extensions"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "project_id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{1,62}$"},
+    "name": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["subnet", "consumer", "composition", "component"]},
+    "network": {"$ref": "#/$defs/network"},
+    "revision": {"type": ["string", "null"], "pattern": "^[0-9a-f]{7,64}$"},
+    "task_schema": {"$ref": "#/$defs/projectPath"},
+    "response_schema": {"$ref": "#/$defs/projectPath"},
+    "extensions": {"type": "object"}
+  },
+  "$defs": {
+    "projectPath": {"type": ["string", "null"], "pattern": "^(?!/)(?!.*//)(?!.*(?:^|/)\\.\\.?(/|$))[A-Za-z0-9._/-]+$"},
+    "network": {
+      "type": "object", "additionalProperties": false, "required": ["mode", "genesis_hash", "endpoint"],
+      "properties": {
+        "mode": {"enum": ["local", "testnet", "mainnet", "devnet", "fixture"]},
+        "genesis_hash": {"type": ["string", "null"], "pattern": "^0x[0-9a-fA-F]{64}$"},
+        "endpoint": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

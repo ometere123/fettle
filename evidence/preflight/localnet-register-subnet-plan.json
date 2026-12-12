@@ -1,0 +1,22 @@
+{
+  "op": "register_subnet",
+  "summary": "register a new subnet",
+  "signer": "coldkey",
+  "signer_address": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+  "args": {
+    "hotkey_ss58": null
+  },
+  "fee_tao": 0.001731779,
+  "shielded": false,
+  "spend_tao": null,
+  "spend_unbounded": true,
+  "effects": [
+    "register a new subnet"
+  ],
+  "warnings": [],
+  "violations": [],
+  "ok": true,
+  "preview": {},
+  "docs_url": "https://www.bittensor.com/docs/tx/register-subnet",
+  "command": "btcli subnets create --network local --wallet localnet-alice --wallet-hotkey owner --wallet-path .runtime/wallets"
+}

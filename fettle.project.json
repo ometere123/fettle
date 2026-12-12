@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "project_id": "fettle_dev_os",
+  "name": "Fettle Developer OS",
+  "kind": "component",
+  "network": { "mode": "local", "genesis_hash": null, "endpoint": null },
+  "revision": null,
+  "task_schema": null,
+  "response_schema": null,
+  "extensions": { "contract_milestone": "shared-core-v1" }
+}

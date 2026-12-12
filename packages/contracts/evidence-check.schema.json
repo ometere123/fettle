@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fettle.dev/schemas/evidence-check.v1.json",
+  "title": "Fettle evidence check v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["check_id", "status", "required", "method", "evidence_refs"],
+  "properties": {
+    "check_id": {"type": "string", "minLength": 1},
+    "status": {"enum": ["passed", "failed", "skipped", "blocked", "stale"]},
+    "required": {"type": "boolean"}, "method": {"type": "string", "minLength": 1},
+    "evidence_refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+  }
+}

@@ -1,0 +1,12 @@
+Installed distribution: bittensor==11.3.11 (optional project extra)
+BTCLI: 11.3.11
+`btcli tools`: 110 machine-readable operation records; full captured output is btcli-tools.json.
+`bt.Subtensor(network=...)`: constructor verified; methods include read, plan, execute, runtime, block_info, timestamp.
+`Subtensor.read(name, **params)`, `Subtensor.plan(intent, wallet, **kwargs)`, `Subtensor.execute(intent, wallet, **kwargs)`.
+`Subtensor.get_current_block()` absent; v11 `read("timestamp")` returned actual block/time.
+`bt.SetService(netuid: int, url: str, hotkey_ss58: Optional[str] = None)`.
+`bt.http_auth.sign(wallet, *, method, path, body=b"", receiver_ss58=None, nonce_ns=None)`.
+`bt.http_auth.verify(headers, body, *, method, path, self_hotkey_ss58, expected_crypto_type=None, max_age=10.0, allowed_skew=2.0, require_receiver=True, nonce_store=None, now_ns=None)`.
+`bt.intents.list_tools()` included set_service, set_weights, commit_weights, reveal_weights.
+`bt.reads.list_reads()` included services, subnets, subnet_state, metagraph and weights.
+Official service CLI is `btcli service list/show/call`; subnet CLI includes create/register; chain query is generated from typed reads.

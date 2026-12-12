@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fettle.dev/schemas/trace-event.v1.json",
+  "title": "Fettle trace event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "event_id", "run_id", "sequence", "type", "network", "project_revision", "trace_id", "observed_at", "source", "payload_digest", "status", "redaction"],
+  "properties": {
+    "schema_version": {"const": 1}, "event_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "minLength": 1}, "sequence": {"type": "integer", "minimum": 1},
+    "type": {"type": "string", "minLength": 1},
+    "network": {
+      "type": "object", "additionalProperties": false, "required": ["mode", "genesis_hash", "endpoint"],
+      "properties": {
+        "mode": {"enum": ["local", "testnet", "mainnet", "devnet", "fixture"]},
+        "genesis_hash": {"type": ["string", "null"], "pattern": "^0x[0-9a-fA-F]{64}$"},
+        "endpoint": {"type": ["string", "null"]}
+      }
+    },
+    "project_revision": {"type": "string", "minLength": 1}, "trace_id": {"type": "string", "minLength": 1},
+    "parent_span_id": {"type": ["string", "null"]}, "correlation": {"type": ["object", "null"], "additionalProperties": {"type": "string"}},
+    "observed_at": {"type": "string", "format": "date-time"}, "source": {"type": "string", "minLength": 1},
+    "payload_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "status": {"enum": ["observed", "derived", "annotated", "fixture", "simulated", "blocked", "stale"]},
+    "redaction": {"type": "string", "minLength": 1}
+  }
+}

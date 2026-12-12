@@ -1,0 +1,6 @@
+{
+  "message": "State discarded for 0x6805dd301e1238bbd1458dc6cbe8fb2da118d86e0cb75e7d8e233920eee8a43e. This indicates the block is too old, and you should instead make this request using an archive node.",
+  "name": null,
+  "code": "unknown",
+  "remediation": "inspect the message for details"
+}

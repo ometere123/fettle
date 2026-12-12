@@ -1,0 +1,15 @@
+.venv/
+.runtime/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+*.sqlite3
+.coverage
+dist/
+build/
+*.egg-info/
+evidence/runs/
