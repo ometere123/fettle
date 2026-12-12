@@ -5,7 +5,7 @@ Evidence records observations and their limits; artifacts are not claims of inde
 ## E000 — Workspace, host and network preflight
 
 - **Recorded:** 2026-12-12 UTC, this workspace, Debian GNU/Linux 13.7, x86_64, kernel `6.18.64`.
-- **Workspace:** `/workspace` contained no checkout or files beyond empty environment folders. GitHub API identified `ometere123/fettle` as public, empty (`size=0`, no branches or contents). GitHub reports push/admin permission in its repository API response. `main` and `origin` were initialized locally; no remote push has been tested.
+- **Workspace:** `/workspace` contained no checkout or files beyond empty environment folders. GitHub API identified `ometere123/fettle` as public, empty (`size=0`, no branches or contents). GitHub reports push/admin permission in its repository API response. `main` and `origin` were initialized locally; the first local commit is `87c79ed0daf68a6f28da1bcb11159eba7ade48be`; no remote push has been tested.
 - **Resources observed:** 5 CPUs; 17 GiB RAM; 32 GiB filesystem, 28 GiB currently available after the localnet image pull; no swap. `nvidia-smi` is not installed, so GPU availability was not established.
 - **Tools:** Python 3.12.14; Node 24.22.3; Docker CLI/server 29.9.2; Compose 2.40.3; Docker storage driver `vfs`; cgroup v2. The daemon is reachable.
 - **Git identity:** effective local user config resolves to `Convert Your Bets <convertyourcodes@gmail.com>`; this is configuration observed in the environment, not an independently verified identity.
@@ -63,7 +63,7 @@ Evidence records observations and their limits; artifacts are not claims of inde
 
 ## E007 — Shared core contract implementation
 
-- **Commit pending.** Implemented dependency-free Python types for project/network manifest, canonical JSON and SHA-256, safe project-relative file resolution, provenance-aware typed graph and impact traversal, allowlisted runner command envelope, trace event, evidence checksums and qualification rules, JSON Schema contracts, and a minimal CLI capability probe.
+- **Commit:** `87c79ed0daf68a6f28da1bcb11159eba7ade48be`. Implemented dependency-free Python types for project/network manifest, canonical JSON and SHA-256, safe project-relative file resolution, provenance-aware typed graph and impact traversal, allowlisted runner command envelope, trace event, evidence checksums and qualification rules, JSON Schema contracts, and a minimal CLI capability probe.
 - **Verified locally:** 11 Python `unittest` cases pass, including schema cross-validation; CLI version, actual Docker/SDK doctor and manifest validation commands pass. This remains contract-level coverage only.
 - **Not verified yet:** signed-request end-to-end flow, runner isolation, tenant isolation, secure wallet approval UI, persistent storage, Studio/API integration or production release qualification.
-- **Next:** commit this shared-contract milestone and associate it only with the F11/F12/F14/F17/F21 foundations.
+- **Next:** continue those features beyond their tested contract foundations; the matrix records the actual acceptance gap for each.
