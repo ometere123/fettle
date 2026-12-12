@@ -1,0 +1,50 @@
+{
+  "netuid": 2,
+  "hotkey": "5CSDzHRUKqMc4NDVGtTnvrR42ishFoEqRqh6pmVJ2nRZmYkj",
+  "publisher": "owner",
+  "name": "Fettle CPU Transform",
+  "description": "Deterministic local CPU text transformation for end-to-end testing.",
+  "document": "http://127.0.0.1:8765/services.json",
+  "apis": [
+    "http://127.0.0.1:8765"
+  ],
+  "specs": [
+    "http://127.0.0.1:8765/openapi.json"
+  ],
+  "balance": "http://127.0.0.1:8765/balance",
+  "docs": null,
+  "pricing": null,
+  "tags": {},
+  "skipped": [],
+  "pay": "btcli --network local gamma spend --netuid 2 --service-hotkey 5CSDzHRUKqMc4NDVGtTnvrR42ishFoEqRqh6pmVJ2nRZmYkj --proxy-for self --amount-gamma AMOUNT",
+  "operations": [
+    {
+      "operation": "transform-text",
+      "auth": "hotkey",
+      "method": "POST",
+      "summary": "Uppercase text deterministically",
+      "required": [
+        "text"
+      ],
+      "optional": [],
+      "id": "transformText",
+      "path": "/v1/transform",
+      "server": "http://127.0.0.1:8765",
+      "tags": [],
+      "description": "",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "observed_at_utc": "2026-12-12T22:52:51.491904+00:00",
+  "finalized_head_hash": "0x7dcafbf103d5b5af00c05f65478e1a78715744a8f9b63ac80cc2a750447eafb3",
+  "finalized_head_header": {
+    "parentHash": "0x135b0d3f20458c324dcd2261e811a4b50c8841f74f8435a9b366ea13f172828d",
+    "number": "0x7a",
+    "stateRoot": "0x2429abeb2f387e78eeba883e0273740cc06025defeef3ea9990b041f92501051",
+    "extrinsicsRoot": "0x421e67791f02c2a131301743fbedb503a5cc9d01823bd608b5f0b24464520a6e",
+    "digest": {
+      "logs": [
+        "0x066175726120ad26ed0800000000",
+        "0x0466726f6e8801f33fbb2241d203346e4966166db3a80e25e90e0dbc90c68740a5bae1be8658fd00",
+        "0x05617572610101ea67d1e6f542b70aae8163ce16f77656db7e04a4ac504b022cd6945bba89a36ef10be50a2eea48bae1b60f9edb4113d74a88ccd64d74b5f9300bf12c544b9083"
+      ]
+    }
+  },
+  "block3_hash": "0xc841bba1e12b4374b3b17324c25778cf3398c79377c5b3bbafd60a02f66e18f6",
+  "block4_hash": "0xfd5c35b2f78f437d54cd96559529e7a044f0c3bcfaddbfe2487e0aa63ba5174a"
+}

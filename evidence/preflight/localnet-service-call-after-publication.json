@@ -1,0 +1,10 @@
+{
+  "status": 200,
+  "content_type": "application/json",
+  "signed": "5GrqHgaTzjpQZiqW8L699wEwseWtz4HopWQQNA4dm8eSGA2e",
+  "body": {
+    "text": "PUBLISHED NATIVE SERVICE",
+    "caller_hotkey": "5GrqHgaTzjpQZiqW8L699wEwseWtz4HopWQQNA4dm8eSGA2e",
+    "server_process_id": 51602
+  }
+}

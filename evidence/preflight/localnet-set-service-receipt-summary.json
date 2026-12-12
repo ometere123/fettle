@@ -1,0 +1,30 @@
+{
+  "representation": "redacted summary of observed official SDK ExtrinsicResult",
+  "source": "bt.Subtensor.execute(bt.SetService(...), wallet)",
+  "network": "local",
+  "success": true,
+  "message": "Success",
+  "extrinsic_id": "199-0002",
+  "block_hash": "0x66fe04766a04d00657128f9c47128330c040e41e0edfa161e5c2395cd80da0ca",
+  "fee_tao_local": "0.000143878",
+  "gamma_spend": null,
+  "event_summary": [
+    {
+      "module_id": "SubtensorModule",
+      "event_id": "ServiceSet",
+      "attributes": {
+        "netuid": 2,
+        "hotkey": "5CSDzHRUKqMc4NDVGtTnvrR42ishFoEqRqh6pmVJ2nRZmYkj",
+        "url": "http://127.0.0.1:8765/services.json"
+      }
+    },
+    {"module_id": "System", "event_id": "ExtrinsicSuccess"},
+    {
+      "module_id": "TransactionPayment",
+      "event_id": "TransactionFeePaid",
+      "actual_fee_rao_local": 143878,
+      "tip_rao_local": 0
+    }
+  ],
+  "evidence_limits": "State readback and finalized block-info are separately recorded; no user-owned or public-network signer was used."
+}

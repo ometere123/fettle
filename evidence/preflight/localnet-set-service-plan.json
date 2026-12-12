@@ -1,0 +1,18 @@
+{
+  "op": "set_service",
+  "summary": "set the service http://127.0.0.1:8765/services.json on netuid 2",
+  "signer": "coldkey",
+  "signer_address": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+  "fee_tao_local": "0.000143878",
+  "effects": ["set the service http://127.0.0.1:8765/services.json on netuid 2"],
+  "warnings": [],
+  "violations": [],
+  "spend": null,
+  "args": {
+    "netuid": 2,
+    "url": "http://127.0.0.1:8765/services.json",
+    "hotkey_ss58": "5CSDzHRUKqMc4NDVGtTnvrR42ishFoEqRqh6pmVJ2nRZmYkj"
+  },
+  "shielded": false,
+  "network": "local"
+}

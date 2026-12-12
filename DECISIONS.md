@@ -16,9 +16,9 @@
 
 ## D003 — Fail closed for mainnet mutations
 
-**Decision:** The runner contract rejects mainnet chain execution and requires an approval digest bound to exact inputs for allowed chain execution.
+**Decision:** The runner contract rejects mainnet chain execution and mainnet service calls. Allowed non-mainnet chain execution carries a reviewed-plan digest equal to its input digest; this is an integrity binding only, not human authorization.
 
-**Reason:** Mainnet reads and explicitly authorized local signer flows are distinct from unattended execution. This contract is an early guard, not a complete wallet approval system.
+**Reason:** Mainnet reads and user-authorized signer flows are distinct from unattended execution. This contract is an early guard, not a complete wallet approval system; no chain executor may treat the digest as consent.
 
 ## D004 — Slow-block localnet is the safe registration default
 
