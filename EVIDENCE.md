@@ -86,6 +86,14 @@ Evidence records observations and their limits; artifacts are not claims of inde
 - **Artifacts:** `evidence/integration/contract-suite-3adc002.txt`, `cli-smoke-3adc002.txt`, `secret-marker-scan-3adc002.json`.
 - **Limit:** runner commands and evidence bundles are contract code; there is no runner executor, real user approval controller, frontend or release passport yet.
 
+## E011 — Clean GitHub Actions core CI
+
+- **Commit and runner:** public `main` was pushed to `ometere123/fettle` at `a2aee986302c8a02b20da198a0c12d5571a92f95`. GitHub Actions run `49041284544` checked out that exact commit on a clean hosted `ubuntu-26.04` runner with Python 3.12.16.
+- **Result:** run conclusion `success`; editable local package install, schema validator install, all 15 contract tests and both CLI smoke commands passed. The run started `2026-12-12T23:38:50Z` and completed `2026-12-12T23:39:04Z`.
+- **Evidence:** `evidence/ci/49041284544-summary.json`; public [workflow run and logs](https://github.com/ometere123/fettle/actions/runs/49041284544).
+- **Runner warning:** the pinned checkout/setup-python actions target Node 20 and GitHub forced Node 24, with a deprecation warning. The job still passed; action runtime refresh is open.
+- **Limit:** this is core CI only. It did not start Docker, install Bittensor, register a subnet, run signed HTTP or dispatch chain weights. G0.9 remains open until a hosted runner reproduces the localnet lifecycle.
+
 ## E009 — Native service publication and official consumer call
 
 - **Service document:** the loopback-only service advertises one `btauth/1` OpenAPI operation and a balance endpoint. The operation is free on localnet: its pricing JSON says `price_usd: "0.00"`, the operation summary says no Gamma is charged, and its balance endpoint returns zero credit/usage. The service URL is `http://127.0.0.1:8765/services.json`; it is not a public endpoint.
