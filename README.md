@@ -2,7 +2,7 @@
 
 Fettle is an open-source developer operating system for building and operating Bittensor software. Its shared core is a versioned project manifest, a provenance-aware Intelligence Graph, an allowlisted runner protocol, typed traces and portable evidence. The CLI and Studio are views over those same contracts.
 
-The repository is at its shared-contract and feasibility milestone. An official pinned localnet has been started; a disposable subnet was registered and activated; separate local miner and validator identities were registered; local validator stake was exercised; and a zero-cost native service was published and called through BTCLI. The signed HTTP process-boundary round, permit/axon readiness, chain weights, public deployment, user feedback and independent reproduction remain unverified. See [PROGRESS.md](PROGRESS.md), [EVIDENCE.md](EVIDENCE.md) and [BLOCKERS.md](BLOCKERS.md) for exact status.
+The repository is at its shared-contract and feasibility milestone. An official pinned localnet has been started; a disposable subnet was registered and activated; separate local miner and validator identities were registered; local validator stake was exercised; a zero-cost native service was published and called through BTCLI; and a signed HTTP request crossed two processes and passed a deterministic evaluation. Permit/axon readiness, chain weights, public deployment, user feedback and independent reproduction remain unverified. See [PROGRESS.md](PROGRESS.md), [EVIDENCE.md](EVIDENCE.md) and [BLOCKERS.md](BLOCKERS.md) for exact status.
 
 ## Start
 

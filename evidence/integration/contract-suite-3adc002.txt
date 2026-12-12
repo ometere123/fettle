@@ -1,0 +1,20 @@
+test_impact_walk_is_transitive_and_stable (unit.test_contracts.GraphTests.test_impact_walk_is_transitive_and_stable) ... ok
+test_canonical_json_has_stable_order_and_rejects_float (unit.test_contracts.ProjectContractTests.test_canonical_json_has_stable_order_and_rejects_float) ... ok
+test_manifest_rejects_mixed_network_and_unknown_keys (unit.test_contracts.ProjectContractTests.test_manifest_rejects_mixed_network_and_unknown_keys) ... ok
+test_manifest_round_trip_is_network_scoped (unit.test_contracts.ProjectContractTests.test_manifest_round_trip_is_network_scoped) ... ok
+test_network_endpoint_rejects_invalid_authority_and_port (unit.test_contracts.ProjectContractTests.test_network_endpoint_rejects_invalid_authority_and_port) ... ok
+test_path_traversal_and_symlinks_are_rejected (unit.test_contracts.ProjectContractTests.test_path_traversal_and_symlinks_are_rejected) ... ok
+test_chain_execution_requires_identified_chain_and_review_digest (unit.test_contracts.RunnerPolicyTests.test_chain_execution_requires_identified_chain_and_review_digest) ... ok
+test_mainnet_mutation_and_service_calls_fail_closed (unit.test_contracts.RunnerPolicyTests.test_mainnet_mutation_and_service_calls_fail_closed) ... ok
+test_bundle_rejects_missing_manifest_entries_and_artifact_symlinks (unit.test_contracts.TraceAndEvidenceTests.test_bundle_rejects_missing_manifest_entries_and_artifact_symlinks) ... ok
+test_release_needs_required_passed_evidence_and_tampering_is_detected (unit.test_contracts.TraceAndEvidenceTests.test_release_needs_required_passed_evidence_and_tampering_is_detected) ... ok
+test_trace_requires_digest_and_sequence (unit.test_contracts.TraceAndEvidenceTests.test_trace_requires_digest_and_sequence) ... ok
+test_manifest_python_and_schema_reject_the_same_edges (unit.test_json_schemas.SharedSchemaTests.test_manifest_python_and_schema_reject_the_same_edges) ... ok
+test_python_project_manifest_contract (unit.test_json_schemas.SharedSchemaTests.test_python_project_manifest_contract) ... ok
+test_runner_trace_and_evidence_schemas (unit.test_json_schemas.SharedSchemaTests.test_runner_trace_and_evidence_schemas) ... ok
+test_schema_rejects_shell_command_and_unknown_manifest_keys (unit.test_json_schemas.SharedSchemaTests.test_schema_rejects_shell_command_and_unknown_manifest_keys) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.025s
+
+OK

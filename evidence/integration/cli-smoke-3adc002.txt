@@ -1,0 +1,2 @@
+fettle 0.1.0.dev0
+Valid project manifest: fettle.project.json

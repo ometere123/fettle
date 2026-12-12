@@ -1,0 +1,155 @@
+{
+  "duration_ms": 4.045,
+  "evaluation": {
+    "actual": "FETTLE LOCALNET TASK",
+    "expected": "FETTLE LOCALNET TASK",
+    "passed": true,
+    "policy": "uppercase_exact_match_v1",
+    "score": "1.000"
+  },
+  "negative_cases": [
+    {
+      "actual_status": 401,
+      "case": "replayed signed request",
+      "expected_status": 401,
+      "passed": true
+    },
+    {
+      "actual_status": 401,
+      "case": "payload changed after signing",
+      "expected_status": 401,
+      "passed": true
+    },
+    {
+      "actual_status": 401,
+      "case": "invalid signature",
+      "expected_status": 401,
+      "passed": true
+    },
+    {
+      "actual_status": 401,
+      "case": "wrong receiver",
+      "expected_status": 401,
+      "passed": true
+    },
+    {
+      "actual_status": 403,
+      "case": "unauthorized hotkey",
+      "expected_status": 403,
+      "passed": true
+    },
+    {
+      "actual_status": 400,
+      "case": "signed malformed request",
+      "expected_status": 400,
+      "passed": true
+    }
+  ],
+  "netuid": 2,
+  "network": {
+    "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+    "mode": "local",
+    "rpc": "http://127.0.0.1:9944"
+  },
+  "observed_at": "2026-12-12T23:29:48.654Z",
+  "processes": {
+    "separate_processes": true,
+    "service_pid": 63097,
+    "validator_pid": 63232
+  },
+  "project_revision": "3adc002558693bfef7d6ad1609c38719fa50e9b4",
+  "response": {
+    "caller_hotkey": "5GrqHgaTzjpQZiqW8L699wEwseWtz4HopWQQNA4dm8eSGA2e",
+    "server_process_id": 63097,
+    "text": "FETTLE LOCALNET TASK"
+  },
+  "signed_http": {
+    "caller_hotkey": "5GrqHgaTzjpQZiqW8L699wEwseWtz4HopWQQNA4dm8eSGA2e",
+    "receiver_hotkey": "5CSDzHRUKqMc4NDVGtTnvrR42ishFoEqRqh6pmVJ2nRZmYkj",
+    "scheme": "btauth/1",
+    "signature_header_redacted": true
+  },
+  "status": "passed",
+  "task": {
+    "text": "Fettle localnet task"
+  },
+  "trace_events": [
+    {
+      "correlation": {
+        "netuid": "2",
+        "server_process_id": "63097",
+        "validator_hotkey": "5GrqHgaTzjpQZiqW8L699wEwseWtz4HopWQQNA4dm8eSGA2e"
+      },
+      "event_id": "evt_1_ec7ba875",
+      "network": {
+        "endpoint": "ws://127.0.0.1:9944",
+        "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+        "mode": "local"
+      },
+      "observed_at": "2026-12-12T23:29:48.654Z",
+      "parent_span_id": null,
+      "payload_digest": "sha256:4e2aa3bbf606b735f194fc06288e839fdee9dcd5d0d94b68289a26d81a538fa7",
+      "project_revision": "3adc002558693bfef7d6ad1609c38719fa50e9b4",
+      "redaction": "payload_omitted",
+      "run_id": "run_201f03c43a394f0587b5123f601ba7a2",
+      "schema_version": 1,
+      "sequence": 1,
+      "source": "scripts/local-signed-round.py",
+      "status": "observed",
+      "trace_id": "trace_7c9370b6e90347d48ccf4af2560457f8",
+      "type": "http.request.sent"
+    },
+    {
+      "correlation": {
+        "netuid": "2",
+        "server_process_id": "63097",
+        "validator_hotkey": "5GrqHgaTzjpQZiqW8L699wEwseWtz4HopWQQNA4dm8eSGA2e"
+      },
+      "event_id": "evt_2_45268120",
+      "network": {
+        "endpoint": "ws://127.0.0.1:9944",
+        "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+        "mode": "local"
+      },
+      "observed_at": "2026-12-12T23:29:48.654Z",
+      "parent_span_id": null,
+      "payload_digest": "sha256:e80e6bee624fac8a0ba06d28e2205f561b4543d92927057358e7c9563a84fdc9",
+      "project_revision": "3adc002558693bfef7d6ad1609c38719fa50e9b4",
+      "redaction": "payload_omitted",
+      "run_id": "run_201f03c43a394f0587b5123f601ba7a2",
+      "schema_version": 1,
+      "sequence": 2,
+      "source": "scripts/local-signed-round.py",
+      "status": "observed",
+      "trace_id": "trace_7c9370b6e90347d48ccf4af2560457f8",
+      "type": "http.response.received"
+    },
+    {
+      "correlation": {
+        "netuid": "2",
+        "server_process_id": "63097",
+        "validator_hotkey": "5GrqHgaTzjpQZiqW8L699wEwseWtz4HopWQQNA4dm8eSGA2e"
+      },
+      "event_id": "evt_3_b7ce0cfc",
+      "network": {
+        "endpoint": "ws://127.0.0.1:9944",
+        "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+        "mode": "local"
+      },
+      "observed_at": "2026-12-12T23:29:48.654Z",
+      "parent_span_id": null,
+      "payload_digest": "sha256:1837054fbbeb5ecd65ddc6bfd318b1ada68a9a1b7530734cb8d48111a866839f",
+      "project_revision": "3adc002558693bfef7d6ad1609c38719fa50e9b4",
+      "redaction": "payload_omitted",
+      "run_id": "run_201f03c43a394f0587b5123f601ba7a2",
+      "schema_version": 1,
+      "sequence": 3,
+      "source": "scripts/local-signed-round.py",
+      "status": "derived",
+      "trace_id": "trace_7c9370b6e90347d48ccf4af2560457f8",
+      "type": "evaluation.completed"
+    }
+  ],
+  "trace_ndjson": "{\"correlation\":{\"netuid\":\"2\",\"server_process_id\":\"63097\",\"validator_hotkey\":\"5GrqHgaTzjpQZiqW8L699wEwseWtz4HopWQQNA4dm8eSGA2e\"},\"event_id\":\"evt_1_ec7ba875\",\"network\":{\"endpoint\":\"ws://127.0.0.1:9944\",\"genesis_hash\":\"0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77\",\"mode\":\"local\"},\"observed_at\":\"2026-12-12T23:29:48.654Z\",\"parent_span_id\":null,\"payload_digest\":\"sha256:4e2aa3bbf606b735f194fc06288e839fdee9dcd5d0d94b68289a26d81a538fa7\",\"project_revision\":\"3adc002558693bfef7d6ad1609c38719fa50e9b4\",\"redaction\":\"payload_omitted\",\"run_id\":\"run_201f03c43a394f0587b5123f601ba7a2\",\"schema_version\":1,\"sequence\":1,\"source\":\"scripts/local-signed-round.py\",\"status\":\"observed\",\"trace_id\":\"trace_7c9370b6e90347d48ccf4af2560457f8\",\"type\":\"http.request.sent\"}\n{\"correlation\":{\"netuid\":\"2\",\"server_process_id\":\"63097\",\"validator_hotkey\":\"5GrqHgaTzjpQZiqW8L699wEwseWtz4HopWQQNA4dm8eSGA2e\"},\"event_id\":\"evt_2_45268120\",\"network\":{\"endpoint\":\"ws://127.0.0.1:9944\",\"genesis_hash\":\"0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77\",\"mode\":\"local\"},\"observed_at\":\"2026-12-12T23:29:48.654Z\",\"parent_span_id\":null,\"payload_digest\":\"sha256:e80e6bee624fac8a0ba06d28e2205f561b4543d92927057358e7c9563a84fdc9\",\"project_revision\":\"3adc002558693bfef7d6ad1609c38719fa50e9b4\",\"redaction\":\"payload_omitted\",\"run_id\":\"run_201f03c43a394f0587b5123f601ba7a2\",\"schema_version\":1,\"sequence\":2,\"source\":\"scripts/local-signed-round.py\",\"status\":\"observed\",\"trace_id\":\"trace_7c9370b6e90347d48ccf4af2560457f8\",\"type\":\"http.response.received\"}\n{\"correlation\":{\"netuid\":\"2\",\"server_process_id\":\"63097\",\"validator_hotkey\":\"5GrqHgaTzjpQZiqW8L699wEwseWtz4HopWQQNA4dm8eSGA2e\"},\"event_id\":\"evt_3_b7ce0cfc\",\"network\":{\"endpoint\":\"ws://127.0.0.1:9944\",\"genesis_hash\":\"0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77\",\"mode\":\"local\"},\"observed_at\":\"2026-12-12T23:29:48.654Z\",\"parent_span_id\":null,\"payload_digest\":\"sha256:1837054fbbeb5ecd65ddc6bfd318b1ada68a9a1b7530734cb8d48111a866839f\",\"project_revision\":\"3adc002558693bfef7d6ad1609c38719fa50e9b4\",\"redaction\":\"payload_omitted\",\"run_id\":\"run_201f03c43a394f0587b5123f601ba7a2\",\"schema_version\":1,\"sequence\":3,\"source\":\"scripts/local-signed-round.py\",\"status\":\"derived\",\"trace_id\":\"trace_7c9370b6e90347d48ccf4af2560457f8\",\"type\":\"evaluation.completed\"}\n",
+  "trace_ndjson_sha256": "sha256:5e4c1a9d079e42c5da582bfaedb02db1a14add0730ed047fd5b2b86be1242d13"
+}

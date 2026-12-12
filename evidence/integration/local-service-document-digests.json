@@ -1,0 +1,26 @@
+{
+  "balance-validator.json": {
+    "bytes": 124,
+    "http_status": 200,
+    "sha256": "7031437d665139f98899db504a136d388e8f3eb062f4385a3745907f3eb2764e",
+    "url": "http://127.0.0.1:8765/balance?hotkey=5GrqHgaTzjpQZiqW8L699wEwseWtz4HopWQQNA4dm8eSGA2e"
+  },
+  "openapi.json": {
+    "bytes": 1163,
+    "http_status": 200,
+    "sha256": "a4670dfdcf03fa7ef11608a6207f7b4546d3554fcd43588dcec3c8e454aa84b8",
+    "url": "http://127.0.0.1:8765/openapi.json"
+  },
+  "pricing.json": {
+    "bytes": 151,
+    "http_status": 200,
+    "sha256": "3052fa2e7e81adac5f540b307d0013a9ce47ec0c19831e582ee625fce32201cf",
+    "url": "http://127.0.0.1:8765/pricing.json"
+  },
+  "services.json": {
+    "bytes": 471,
+    "http_status": 200,
+    "sha256": "8e857cc86e4b6bc55d0bf3b4bdd87e02eab9de079e10a1f31436d6ee36ea1b1f",
+    "url": "http://127.0.0.1:8765/services.json"
+  }
+}
