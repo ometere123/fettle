@@ -56,6 +56,12 @@ fettle test --project ../my-subnet --allow-project-code --timeout 120
 
 If bubblewrap is unavailable or its preflight fails, tests are blocked without an unsandboxed fallback. This runner currently supports Python `unittest` discovery; it does not run arbitrary shell commands.
 
+For a persistent test job, use `fettle runner start --project ../my-subnet --allow-project-code --json`, then `fettle runner status JOB_ID`, `fettle runner logs JOB_ID`, or `fettle runner cancel JOB_ID`. After a worker interruption, `fettle runner recover JOB_ID --allow-project-code` starts a fresh job with renewed consent. Studio offers the same test operation, status, output, cancellation and interrupted-job recovery. Results and job state persist locally; logs become available when the job finishes. The persistent runner currently executes only sandboxed Python tests and does not orchestrate the chain lifecycle.
+
+Academy includes one executable local CPU lesson. `fettle academy show first-transform` explains how to create the exercise file, and `fettle academy check first-transform --project ../my-subnet` runs the real starter and compares its result. Studio provides the same check in the project context panel. A failed comparison is reported as failed; lesson progress is not yet persisted.
+
+`fettle relay generate --destination ../my-consumer` creates a new signed local starter consumer without copying credentials. See [the local consumer guide](docs/relay/local-consumer.md). [Declared project graph documentation](docs/graph.md) describes evidence freshness and its current qualification limits.
+
 The deterministic evaluator compares JSON responses without model calls. Weight planning normalizes positive scores and enforces the caller-supplied cap; the plan is unsigned and never submits a chain operation. The cap must come from current, official subnet hyperparameters before a human uses any plan for a chain operation:
 
 ```bash
