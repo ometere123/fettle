@@ -1,0 +1,1 @@
+"""Relay local consumer generation."""
