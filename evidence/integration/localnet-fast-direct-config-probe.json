@@ -1,0 +1,51 @@
+{
+  "genesis_hash": "0x1a70db37ff11e2bfb890a3a3d2ca2cc4d64713fed13a59887cc36958920f2716",
+  "image": "ghcr.io/raofoundation/subtensor-localnet@sha256:6199daa887c28a3fcbc6524ba4e34a714ab9c0c9e181d1da90eca97c2f27cd9e",
+  "limitations": [
+    "Disposable fast chain configuration only; root freeze-window change was required.",
+    "No participant permit, weight submission, signed service or end-to-end lifecycle established.",
+    "The earlier fastnet commit/reveal failure is not repaired or reclassified."
+  ],
+  "netuid": 2,
+  "network_scope": "isolated-disposable-localnet-fast",
+  "observed_at_utc": "2026-12-13T04:36:19.810218+00:00",
+  "readback": {
+    "active": true,
+    "commit_reveal_weights_enabled": false,
+    "finalized_block": 412,
+    "finalized_hash": "0x1fa398d492cf17dd4a4334785f259da056a7b236ae020ca6986291d6ad05f2dd",
+    "tempo": 10
+  },
+  "receipts": {
+    "activation": {
+      "block_hash": "0x70ad0073c8fd1f853df2e7dbdf7e1d20839822868e27e60cf96778d797fc339b",
+      "extrinsic_id": "253-0002",
+      "fee_tao": 0.000172344,
+      "message": "Success",
+      "success": true
+    },
+    "disable_commit_reveal": {
+      "block_hash": "0x1f66e08416584b9751ba345b91735649f47182e8e7f3ebb9c4a224d2dd23457b",
+      "extrinsic_id": "245-0002",
+      "fee_tao": 0.000125572,
+      "message": "Success",
+      "success": true
+    },
+    "registration": {
+      "block_hash": "0xbcd653277fdf5c94a02fdc279275cc226e7fa18e43a5c1edb9800073ad4ca446",
+      "data": {
+        "netuid": 2,
+        "registered_at_block": 239,
+        "registration_mode": "immediate",
+        "registration_price_rao": 1000000000000
+      },
+      "extrinsic_id": "239-0002",
+      "fee_tao": 0.001731779,
+      "message": "Subnet 2 registered.",
+      "success": true
+    }
+  },
+  "root_freeze_window_change_evidence": "localnet-fast-sudo-freeze-probe.json",
+  "schema": "fettle-fastnet-direct-config-probe-v1",
+  "sdk": "bittensor==11.3.11"
+}
