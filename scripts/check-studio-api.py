@@ -96,6 +96,21 @@ def main() -> int:
             assert status == 200 and project["manifest"]["project_id"] == "studio_check"
             results["authenticated_project_read"] = status
 
+            status, _, lesson_body = request(origin + "/v1/academy", headers={"Cookie": cookie})
+            assert status == 200 and json.loads(lesson_body)["lesson"]["id"] == "first-transform"
+            status, _, _ = request(
+                origin + "/v1/file", method="PUT",
+                headers={"Origin": origin, "Cookie": cookie, "If-None-Match": "*"},
+                body={"path": "academy/first-transform.json", "content": json.dumps({"input": {"text": "hello"}, "expected": {"text": "HELLO"}})},
+            )
+            assert status == 201
+            status, _, check_body = request(
+                origin + "/v1/academy/check", method="POST",
+                headers={"Origin": origin, "Cookie": cookie}, body={"lesson_id": "first-transform"},
+            )
+            assert status == 200 and json.loads(check_body)["status"] == "passed"
+            results["academy_real_starter_check"] = "passed"
+
             status, _, created_body = request(
                 origin + "/v1/file",
                 method="PUT",

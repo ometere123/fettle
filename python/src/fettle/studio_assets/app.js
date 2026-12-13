@@ -34,6 +34,25 @@ async function api(path, options = {}) {
   return value;
 }
 
+$("academy-check").addEventListener("click", async () => {
+  const button = $("academy-check");
+  button.disabled = true;
+  $("academy-result").textContent = "Running local CPU check…";
+  try {
+    const result = await api("/v1/academy/check", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lesson_id: "first-transform" })
+    });
+    $("academy-result").textContent = result.status === "passed"
+      ? `Passed · ${result.evaluation.policy} · ${result.source_digest}`
+      : `Not matched · actual response: ${JSON.stringify(result.actual)}`;
+  } catch (error) {
+    $("academy-result").textContent = `Check could not run: ${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
+});
+
 async function connect() {
   const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
   if (token) {

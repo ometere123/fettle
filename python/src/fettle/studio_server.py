@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from fettle.core.contracts import ContractError
+from fettle.academy import check_lesson, lesson_details, list_lessons
 from fettle.workspace import (
     list_project_files,
     project_summary,
@@ -185,6 +186,9 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             if parsed.path == "/v1/project":
                 self._json(HTTPStatus.OK, project_summary(self.server.project_root))
                 return
+            if parsed.path == "/v1/academy":
+                self._json(HTTPStatus.OK, {"lessons": list_lessons(), "lesson": lesson_details("first-transform")})
+                return
             if parsed.path == "/v1/files":
                 self._json(HTTPStatus.OK, {"files": list_project_files(self.server.project_root)})
                 return
@@ -226,6 +230,12 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         if body is None:
             return
         try:
+            if parsed.path == "/v1/academy/check":
+                if set(body) != {"lesson_id"} or not isinstance(body["lesson_id"], str):
+                    self._error(HTTPStatus.BAD_REQUEST, "lesson_id is required")
+                    return
+                self._json(HTTPStatus.OK, check_lesson(self.server.project_root, body["lesson_id"]))
+                return
             if parsed.path == "/v1/search":
                 query = body.get("query")
                 if not isinstance(query, str):
