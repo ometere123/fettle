@@ -84,8 +84,15 @@ def assess_project(root: Path) -> dict[str, Any]:
                                  'remediation': 'Review SDK migration and resolve the pin before running an integration.'})
     exact_pins = {m.group(1) for d in declarations if (m := re.fullmatch(r'bittensor\s*==\s*([0-9]+\.[0-9]+\.[0-9]+)', d['requirement'], re.IGNORECASE))}
     if len(exact_pins) > 1:
-        findings.append({'kind': 'conflicting-exact-pins', 'severity': 'action-required', 'pins': sorted(exact_pins),
-                         'reference': DOCS, 'remediation': 'Review dependency groups and reconcile conflicting exact SDK pins.'})
+        findings.append({'kind': 'distinct-exact-pins', 'severity': 'unknown', 'pins': sorted(exact_pins),
+                         'reference': DOCS, 'remediation': 'Check whether these declarations are installed together; separate dependency groups may be valid.'})
+    for path in sorted({item['path'] for item in declarations if Path(item['path']).name == 'requirements.txt'}):
+        pins = {m.group(1) for item in declarations if item['path'] == path
+                if (m := re.fullmatch(r'bittensor\s*==\s*([0-9]+\.[0-9]+\.[0-9]+)', item['requirement'], re.IGNORECASE))}
+        if len(pins) > 1:
+            findings.append({'kind': 'conflicting-exact-pins', 'path': path, 'severity': 'action-required',
+                             'pins': sorted(pins), 'reference': DOCS,
+                             'remediation': 'Reconcile the incompatible exact SDK pins in this requirements file.'})
     if not declarations:
         findings.append({'kind': 'sdk-pin-not-found', 'severity': 'unknown', 'reference': DOCS,
                          'remediation': f'No supported SDK declaration was found; review the tested version {SDK_PIN}.'})
