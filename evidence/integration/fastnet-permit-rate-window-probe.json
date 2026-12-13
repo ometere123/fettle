@@ -1,0 +1,107 @@
+{
+  "endpoint": "ws://127.0.0.1:49944",
+  "error": "SDK rejected weight planning because the 100-block rate window had not elapsed. No weight transaction was submitted.",
+  "error_type": "ChainError",
+  "genesis_hash": "0x1a70db37ff11e2bfb890a3a3d2ca2cc4d64713fed13a59887cc36958920f2716",
+  "limitations": [
+    "Disposable fast localnet only; not public network or commit-reveal."
+  ],
+  "stages": [
+    {
+      "finalized_block": 167,
+      "note": "changed in prior probe; nested receipt not retained",
+      "stage": "freeze-window-readback",
+      "value": 1
+    },
+    {
+      "receipt": {
+        "block_hash": "0xe77013ca27a48d1fed91cb156462d2313f374ba3471e82fa73f0e5d3519acb7a",
+        "data": {
+          "netuid": 2,
+          "registered_at_block": 175,
+          "registration_mode": "immediate",
+          "registration_price_rao": 1000000000000
+        },
+        "extrinsic_id": "175-0002",
+        "fee_tao": 0.001731779,
+        "message": "Subnet 2 registered.",
+        "success": true
+      },
+      "stage": "register-subnet"
+    },
+    {
+      "receipt": {
+        "block_hash": "0x445c000fb885bc32cf049e25b627a557af4b3af989c321b34138a905c29a8291",
+        "extrinsic_id": "180-0002",
+        "fee_tao": 0.000125572,
+        "message": "Success",
+        "success": true
+      },
+      "stage": "disable-commit-reveal"
+    },
+    {
+      "receipt": {
+        "block_hash": "0xf702f6fbe83950c69c872cdb9e22264584725dd82a2c83ea041d3574f6833323",
+        "extrinsic_id": "188-0002",
+        "fee_tao": 6.1322e-05,
+        "message": "Success",
+        "success": true
+      },
+      "stage": "enable-pow"
+    },
+    {
+      "receipt": {
+        "block_hash": "0x0668672b127638a250155a48c50af5581d8a237ce81acb1ac421e7c9d4e40aae",
+        "extrinsic_id": "196-0002",
+        "fee_tao": 0.000172344,
+        "message": "Success",
+        "success": true
+      },
+      "stage": "activate"
+    },
+    {
+      "coldkey": "5HmQETzWmt8NiottLb6F3dQ6xvfXr4gELidWy2gScQt4r637",
+      "hotkey": "5G6EyR4dtb6aJAvkQioXNoN4cpRs8evty9bb8fxLsDFhVgT5",
+      "receipt": {
+        "block_hash": "0x64afcf235af919ed55645f7312b0005274f893e4bf5e2e23a264a494f04e7e38",
+        "extrinsic_id": "254-0002",
+        "fee_tao": 0.0,
+        "message": "Success",
+        "success": true
+      },
+      "stage": "miner-registered"
+    },
+    {
+      "coldkey": "5Gb2FSnctDfr4Z9DAQF18qQWVp2zX6DjyXcrKpeLJKcuvu4G",
+      "hotkey": "5CkWRXqAhSV76Y9YaSFaonQfKZUE3LAh44JWSNxdqp5Tpbaq",
+      "receipt": {
+        "block_hash": "0x059c453f5abb56ab2368d59a90e7da7fded31401c77d97d6990cba31d3837064",
+        "extrinsic_id": "264-0002",
+        "fee_tao": 0.0,
+        "message": "Success",
+        "success": true
+      },
+      "stage": "validator-registered"
+    },
+    {
+      "amount_tao": "1",
+      "receipt": {
+        "block_hash": "0x301c1424f3cd9e37b6ee1ea180f7097dc6654ba882c65ed90f0e100316daf021",
+        "extrinsic_id": "272-0002",
+        "fee_tao": 0.000869285,
+        "message": "Success",
+        "success": true
+      },
+      "stage": "validator-stake"
+    },
+    {
+      "finalized_block": 275,
+      "miner_active": true,
+      "miner_uid": 1,
+      "stage": "eligibility",
+      "validator_permit": true,
+      "validator_uid": 2
+    }
+  ],
+  "status": "failed"
+}
