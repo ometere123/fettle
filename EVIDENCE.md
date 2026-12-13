@@ -180,3 +180,10 @@ Evidence records observations and their limits; artifacts are not claims of inde
 - **Negative and safety checks:** repeated binding to the same genesis was idempotent; unknown UID 999 and a deliberately changed manifest genesis were rejected. The evidence marks `chain_write=false`, `dispatch=not-submitted`, `wallet_accessed=false` and `gamma_used=false`. The test uses a temporary project manifest and does not mutate the repository's root project.
 - **Tests:** 41 unit tests passed directly and inside the bounded bubblewrap runner. The sandbox report is `evidence/integration/fettle-sandbox-tests.json`; the local chain integration is `scripts/check-chain-plan.py`. CI adds CLI help smoke for both commands; it does not run Docker or localnet.
 - **Limit:** this verifies chain identity binding and unsigned parameter-aware planning, not weight submission or application. G0.7/F10 remain open until an authorized local set succeeds and finalized official reads show non-empty applied weights. G0.9 remains open until CI exercises the chain lifecycle (B007).
+
+## E021 — Genesis-bound planner hosted CI
+
+- **Commit and runner:** GitHub Actions run `49057808559` checked out exact head `5c942aeb9869073427a8860c1142686d8fd139d4` on clean `ubuntu-latest`; it started at `2026-12-13T02:43:25Z` and completed successfully at `02:43:51Z`.
+- **Result:** both `python-core` and `starter-signed-http` succeeded. Core CI installed the package, passed all 41 tests, completed live Studio API authorization/edit/draft checks and CLI smoke including the new network/chain-plan help. The signed job installed `bittensor==11.3.11`, ran the three separate CPU starter processes and uploaded the integration artifact.
+- **Artifact:** GitHub Actions artifact ID `16652421489`, `fettle-signed-cpu-starters-5c942aeb9869073427a8860c1142686d8fd139d4` (14-day retention). Public [workflow run and logs](https://github.com/ometere123/fettle/actions/runs/49057808559).
+- **Limit:** this clean hosted workflow does not start Docker/Subtensor or exercise registration, published service or chain weights. G0.9 remains in progress; B007 remains open.
