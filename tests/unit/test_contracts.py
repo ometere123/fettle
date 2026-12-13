@@ -65,6 +65,16 @@ class ProjectContractTests(unittest.TestCase):
 
 
 class GraphTests(unittest.TestCase):
+    def test_impact_excludes_changed_nodes_in_cycles(self) -> None:
+        graph = IntelligenceGraph(
+            nodes=(GraphNode("schema", "schema", "Schema"), GraphNode("test", "test", "Test"), GraphNode("release", "release", "Release")),
+            edges=(GraphEdge("schema", "test", "invalidates", Provenance.MANIFEST),
+                   GraphEdge("test", "schema", "invalidates", Provenance.DERIVED),
+                   GraphEdge("test", "release", "invalidates", Provenance.DERIVED)),
+        )
+        self.assertEqual(graph.impact(["schema"]), ["test", "release"])
+        self.assertEqual(graph.impact(["schema", "release"]), ["test"])
+
     def test_impact_walk_is_transitive_and_stable(self) -> None:
         graph = IntelligenceGraph(
             nodes=(GraphNode("schema", "schema", "Task"), GraphNode("miner", "participant", "Miner"), GraphNode("client", "client", "Generated client"), GraphNode("release", "release", "Release")),

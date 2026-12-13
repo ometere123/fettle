@@ -285,13 +285,14 @@ class IntelligenceGraph:
     def impact(self, changed_ids: Iterable[str]) -> list[str]:
         """Return transitive dependents, preserving stable graph order."""
         known = {node.node_id for node in self.nodes}
-        frontier = set(changed_ids)
-        unknown = frontier - known
+        changed = set(changed_ids)
+        frontier = changed.copy()
+        unknown = changed - known
         if unknown:
             raise ContractError(f"unknown changed graph node(s): {', '.join(sorted(unknown))}")
         affected: set[str] = set()
         while frontier:
-            reached = {edge.target for edge in self.edges if edge.source in frontier} - affected - frontier
+            reached = {edge.target for edge in self.edges if edge.source in frontier} - affected - changed
             affected.update(reached)
             frontier = reached
         return [node.node_id for node in self.nodes if node.node_id in affected]
