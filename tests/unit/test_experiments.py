@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from fettle.core.contracts import ContractError, sha256_digest
-from fettle.experiments.local import capture, counterfactual, replay, reproduce
+from fettle.experiments.local import capture, counterfactual, replay, replay_inputs, reproduce
 from fettle.workspace import initialize_project
 
 
@@ -26,6 +26,12 @@ class LocalExperimentTests(unittest.TestCase):
             view = replay(base / "capture")
             self.assertFalse(view["execution_performed"])
             self.assertEqual(view["mode"], "recorded-result-replay")
+            rerun_inputs = replay_inputs(base / "capture", base / "input-replay", allow_project_code=True,
+                                       timeout_seconds=20)
+            self.assertTrue(rerun_inputs["execution_performed"])
+            self.assertTrue(rerun_inputs["runtime_matches_capture"])
+            self.assertEqual(rerun_inputs["record"]["result"]["status"], "passed")
+            self.assertEqual(rerun_inputs["record"]["kind"], "input-replay")
             rerun = reproduce(base / "capture", base / "reproduce", allow_project_code=True, timeout_seconds=20)
             self.assertTrue(rerun["comparison"]["status_matches"])
             self.assertTrue(rerun["comparison"]["exit_code_matches"])
@@ -53,6 +59,9 @@ class LocalExperimentTests(unittest.TestCase):
                 capture(root, base / "denied", allow_project_code=False)
             self.assertFalse((base / "denied").exists())
             capture(root, base / "capture", allow_project_code=True, timeout_seconds=20)
+            with self.assertRaisesRegex(ContractError, "consent"):
+                replay_inputs(base / "capture", base / "denied", allow_project_code=False)
+            self.assertFalse((base / "denied").exists())
             with self.assertRaisesRegex(ContractError, "reviewed digest"):
                 counterfactual(base / "capture", base / "denied", path="tests/test_ok.py", content=b"changed",
                     expected_digest="sha256:" + "0" * 64, allow_project_code=True, timeout_seconds=20)

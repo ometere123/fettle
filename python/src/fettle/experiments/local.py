@@ -170,6 +170,27 @@ def replay(experiment: Path) -> dict[str, Any]:
             "notice": "Recorded result only; no inputs were rerun and no live chain was queried."}
 
 
+def replay_inputs(experiment: Path, destination: Path, *, allow_project_code: bool,
+                  timeout_seconds: int = 120) -> dict[str, Any]:
+    """Execute the captured project/test inputs again on the current local runtime.
+
+    This deliberately does not claim the environment has been reconstructed.
+    A distinct evidence bundle records the actual new execution and its runtime.
+    """
+    if allow_project_code is not True:
+        raise ContractError("input replay executes captured code; explicit consent is required")
+    baseline, index, content = _load(experiment)
+    target = _destination(destination, experiment)
+    _write_project(target / "project", content)
+    result = run_project_tests(target / "project", timeout_seconds=timeout_seconds, allow_project_code=True)
+    record = _record(target, index=index, result=result, kind="input-replay", timeout_seconds=timeout_seconds,
+                     parent_digest=sha256_digest(canonical_json(baseline)))
+    return {"record": record, "execution_performed": True,
+            "runtime_matches_capture": baseline["runtime"] == record["runtime"],
+            "timeout_matches_capture": baseline["timeout_seconds"] == timeout_seconds,
+            "notice": "Captured project/test inputs were run again locally; no chain state was replayed."}
+
+
 def reproduce(experiment: Path, destination: Path, *, allow_project_code: bool,
               timeout_seconds: int = 120) -> dict[str, Any]:
     """Rerun the captured snapshot under the current matching local runtime."""
