@@ -139,6 +139,10 @@ def apply_local_weights(
     if confirm_digest is not None and not re.fullmatch(r"sha256:[0-9a-f]{64}", confirm_digest):
         raise ContractError("approval digest must be sha256 followed by 64 lowercase hexadecimal characters")
     expires_at = _approval_expiry(confirm_digest, confirm_expires_at)
+    # A loopback endpoint may be a proxy to a public network. Until ownership
+    # and replay protection are bound to the signer path, never dispatch.
+    if confirm_digest is not None:
+        raise ContractError("local weight dispatch is temporarily blocked pending owned-chain and one-time approval verification")
 
     chain_plan = plan_local_weights(root, netuid, scores)
     if chain_plan["chain_parameters"].get("commit_reveal_weights_enabled") is not False:
