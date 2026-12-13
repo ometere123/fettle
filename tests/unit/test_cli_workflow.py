@@ -18,6 +18,17 @@ class CliWorkflowTests(unittest.TestCase):
             check=False,
         )
 
+    def test_relay_generate_creates_local_consumer_and_refuses_overwrite(self) -> None:
+        with tempfile.TemporaryDirectory() as parent:
+            destination = Path(parent) / "consumer"
+            result = self.call("relay", "generate", "--destination", str(destination), "--json")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            generated = json.loads(result.stdout)
+            self.assertFalse(generated["credentials_created"])
+            self.assertFalse(generated["native_discovery"])
+            self.assertTrue((destination / "app.py").is_file())
+            self.assertEqual(self.call("relay", "generate", "--destination", str(destination)).returncode, 2)
+
     def test_evaluation_and_weight_planning_cli_do_not_submit(self) -> None:
         evaluated = self.call(
             "evaluate", "compare", "--json",

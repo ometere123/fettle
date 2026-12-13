@@ -246,6 +246,11 @@ def main(argv: list[str] | None = None) -> int:
     academy_check.add_argument("lesson")
     academy_check.add_argument("--project", default=None)
     academy_check.add_argument("--json", action="store_true")
+    relay = sub.add_parser("relay", help="generate a local service consumer")
+    relay_actions = relay.add_subparsers(dest="relay_action", required=True)
+    relay_generate = relay_actions.add_parser("generate", help="generate a signed local starter consumer")
+    relay_generate.add_argument("--destination", required=True)
+    relay_generate.add_argument("--json", action="store_true")
     graph = sub.add_parser("graph", help="inspect declared project dependencies and evidence staleness")
     graph_actions = graph.add_subparsers(dest="graph_action", required=True)
     for action in ("inspect", "capture", "assess"):
@@ -476,6 +481,18 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, UnicodeError, json.JSONDecodeError, ContractError) as exc:
             print(f"File operation failed: {exc}", file=sys.stderr)
             return 2
+    if args.command == "relay":
+        from fettle.relay.consumer import generate_local_consumer
+        try:
+            result = generate_local_consumer(Path(args.destination).expanduser())
+        except (OSError, ContractError) as exc:
+            print(f"Relay generation failed: {exc}", file=sys.stderr)
+            return 2
+        if args.json:
+            _print_json(result)
+        else:
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0
     if args.command == "academy":
         from fettle.academy import check_lesson, lesson_details, list_lessons
         try:
