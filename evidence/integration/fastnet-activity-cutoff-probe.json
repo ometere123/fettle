@@ -9,12 +9,33 @@
     "factor_milli": 13889
   },
   "endpoint": "ws://127.0.0.1:59944",
+  "events": [
+    {
+      "attributes": {
+        "factor_milli": 50000,
+        "netuid": 2
+      },
+      "event_id": "ActivityCutoffFactorMilliSet",
+      "extrinsic_idx": 2,
+      "module_id": "SubtensorModule"
+    },
+    {
+      "attributes": {
+        "sudo_result": {
+          "Ok": []
+        }
+      },
+      "event_id": "Sudid",
+      "extrinsic_idx": 2,
+      "module_id": "Sudo"
+    }
+  ],
   "finalized_block": 556,
   "genesis_hash": "0x1a70db37ff11e2bfb890a3a3d2ca2cc4d64713fed13a59887cc36958920f2716",
   "limitations": [
     "Development root setting on disposable fastnet; not production guidance.",
-    "Receipt and state readback checked; nested sudo event not independently decoded.",
-    "No weight transaction was submitted in this probe."
+    "No weight transaction was submitted in this probe.",
+    "Nested sudo success and factor-setting event were observed by read-only System.Events query at block 556; fastnet later pruned the parent state, so subsequent block-info re-query failed."
   ],
   "maximum_factor_milli": 50000,
   "netuid": 2,
