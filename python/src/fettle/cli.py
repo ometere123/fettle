@@ -220,6 +220,42 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--timeout", type=int, default=120)
     run.add_argument("--allow-project-code", action="store_true", help="confirm that you reviewed and authorize execution of project tests")
     run.add_argument("--json", action="store_true")
+    runner = sub.add_parser("runner", help="manage persistent isolated project test jobs")
+    runner_actions = runner.add_subparsers(dest="runner_action", required=True)
+    runner_start = runner_actions.add_parser("start", help="start a persistent sandboxed test job")
+    runner_start.add_argument("--project", default=None)
+    runner_start.add_argument("--timeout", type=int, default=120)
+    runner_start.add_argument("--allow-project-code", action="store_true")
+    runner_start.add_argument("--json", action="store_true")
+    for action in ("status", "logs", "cancel"):
+        runner_action = runner_actions.add_parser(action, help=f"{action} a persistent test job")
+        runner_action.add_argument("job_id")
+        runner_action.add_argument("--json", action="store_true")
+    runner_recover = runner_actions.add_parser("recover", help="start a fresh test after an interrupted job")
+    runner_recover.add_argument("job_id")
+    runner_recover.add_argument("--allow-project-code", action="store_true")
+    runner_recover.add_argument("--json", action="store_true")
+    academy = sub.add_parser("academy", help="learn with executable local lessons")
+    academy_actions = academy.add_subparsers(dest="academy_action", required=True)
+    academy_list = academy_actions.add_parser("list", help="list lessons")
+    academy_list.add_argument("--json", action="store_true")
+    academy_show = academy_actions.add_parser("show", help="show a lesson")
+    academy_show.add_argument("lesson")
+    academy_show.add_argument("--json", action="store_true")
+    academy_check = academy_actions.add_parser("check", help="check a lesson against a project")
+    academy_check.add_argument("lesson")
+    academy_check.add_argument("--project", default=None)
+    academy_check.add_argument("--json", action="store_true")
+    graph = sub.add_parser("graph", help="inspect declared project dependencies and evidence staleness")
+    graph_actions = graph.add_subparsers(dest="graph_action", required=True)
+    for action in ("inspect", "capture", "assess"):
+        graph_action = graph_actions.add_parser(action, help={"inspect": "inspect declared dependencies", "capture": "capture verified evidence and inputs", "assess": "check a snapshot against current inputs"}[action])
+        graph_action.add_argument("--project", default=None)
+        if action in {"capture", "assess"}:
+            graph_action.add_argument("--bundle", required=True, help="path to an evidence bundle")
+        if action == "assess":
+            graph_action.add_argument("--snapshot", required=True, help="JSON snapshot file, or '-' for stdin")
+        graph_action.add_argument("--json", action="store_true")
     studio = sub.add_parser("studio", help="serve the local, loopback-only project editor")
     studio.add_argument("--project", default=None)
     studio.add_argument("--port", type=int, default=0, help="loopback TCP port (default: choose an available port)")
@@ -440,6 +476,47 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, UnicodeError, json.JSONDecodeError, ContractError) as exc:
             print(f"File operation failed: {exc}", file=sys.stderr)
             return 2
+    if args.command == "academy":
+        from fettle.academy import check_lesson, lesson_details, list_lessons
+        try:
+            if args.academy_action == "list":
+                result = list_lessons()
+            elif args.academy_action == "show":
+                result = lesson_details(args.lesson)
+            else:
+                result = check_lesson(_project_root(args.project), args.lesson)
+        except (OSError, ContractError) as exc:
+            print(f"Academy operation failed: {exc}", file=sys.stderr)
+            return 2
+        if args.json:
+            _print_json(result)
+        else:
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0 if args.academy_action != "check" or result.get("status") == "passed" else 1
+    if args.command == "runner":
+        from fettle.runtime.jobs import cancel, inspect, recover, start_test
+        try:
+            if args.runner_action == "start":
+                result = start_test(_project_root(args.project), timeout_seconds=args.timeout, allow_project_code=args.allow_project_code)
+            elif args.runner_action == "cancel":
+                result = cancel(args.job_id)
+            elif args.runner_action == "recover":
+                result = recover(args.job_id, allow_project_code=args.allow_project_code)
+            else:
+                result = inspect(args.job_id)
+        except (OSError, ContractError, __import__("sqlite3").Error) as exc:
+            print(f"Runner operation failed: {exc}", file=sys.stderr)
+            return 2
+        if args.json:
+            _print_json(result)
+        elif args.runner_action == "logs":
+            payload = result.get("result") or {}
+            print(payload.get("output", "Output is available after the job completes."))
+        else:
+            print(f"Job {result['id']} · {result['operation']} · {result['status']}")
+            if result.get("recovery"):
+                print(result["recovery"])
+        return 0
     if args.command == "test":
         try:
             result = run_project_tests(_project_root(args.project), timeout_seconds=args.timeout, allow_project_code=args.allow_project_code)
@@ -454,6 +531,31 @@ def main(argv: list[str] | None = None) -> int:
             if result.output and not result.output.endswith("\n"):
                 print()
         return 0 if result.status == "passed" else 1
+    if args.command == "graph":
+        from fettle.project_graph import assess_qualification, capture_qualification, load_project_graph
+        try:
+            root = _project_root(args.project)
+            if args.graph_action == "inspect":
+                graph, nodes, digest = load_project_graph(root)
+                result = {"graph_digest": digest, "provenance": "user_declared", "nodes": list(nodes.values()),
+                          "edges": [{"source": edge.source, "target": edge.target, "provenance": edge.provenance.value} for edge in graph.edges]}
+            elif args.graph_action == "capture":
+                result = capture_qualification(root, Path(args.bundle).expanduser())
+            else:
+                if args.snapshot == "-":
+                    raw = sys.stdin.buffer.read(65_537)
+                else:
+                    with Path(args.snapshot).expanduser().open("rb") as stream:
+                        raw = stream.read(65_537)
+                result = assess_qualification(root, Path(args.bundle).expanduser(), parse_json(raw))
+        except (OSError, ContractError) as exc:
+            print(f"Graph operation failed: {exc}", file=sys.stderr)
+            return 2
+        if args.json or args.graph_action == "capture":
+            _print_json(result)
+        else:
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 1 if args.graph_action == "assess" and not result["evidence_current"] else 0
     if args.command == "studio":
         from fettle.studio_server import serve
         try:

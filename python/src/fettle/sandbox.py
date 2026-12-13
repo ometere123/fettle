@@ -10,6 +10,7 @@ import sys
 import sysconfig
 import tempfile
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -189,7 +190,7 @@ def _sandbox_command(root: Path, *, process_limit: int) -> tuple[list[str], str]
     return command, "bubblewrap:networkless,pid-namespace,read-only-system,read-only-source,writable-quota-scratch,resource-limited"
 
 
-def run_project_tests(root: Path, *, timeout_seconds: int = 120, allow_project_code: bool = False) -> TestRunResult:
+def run_project_tests(root: Path, *, timeout_seconds: int = 120, allow_project_code: bool = False, cancel_requested: Callable[[], bool] | None = None) -> TestRunResult:
     if not allow_project_code:
         raise ContractError("project tests execute project code; review the files and pass --allow-project-code to consent")
     if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, int) or not 1 <= timeout_seconds <= MAX_TEST_SECONDS:
@@ -228,6 +229,8 @@ def run_project_tests(root: Path, *, timeout_seconds: int = 120, allow_project_c
         if preflight.returncode != 0:
             detail = preflight.stderr.decode("utf-8", errors="replace")[:300]
             raise ContractError(f"bubblewrap preflight failed; tests were not run ({detail.strip()})")
+        if cancel_requested is not None and cancel_requested():
+            return TestRunResult("cancelled", tuple(command), None, 0.0, "", False, sandbox, snapshot_digest, len(file_digests))
         started = time.monotonic()
         with tempfile.TemporaryFile() as output:
             process = subprocess.Popen(
@@ -240,12 +243,24 @@ def run_project_tests(root: Path, *, timeout_seconds: int = 120, allow_project_c
                 close_fds=True,
             )
             status = "passed"
-            try:
-                exit_code = process.wait(timeout=timeout_seconds)
-                if exit_code != 0:
-                    status = "failed"
-            except subprocess.TimeoutExpired:
-                status = "timeout"
+            exit_code = None
+            deadline = time.monotonic() + timeout_seconds
+            while True:
+                if cancel_requested is not None and cancel_requested():
+                    status = "cancelled"
+                    break
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    status = "timeout"
+                    break
+                try:
+                    exit_code = process.wait(timeout=min(remaining, 0.25))
+                    if exit_code != 0:
+                        status = "failed"
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
+            if status in {"timeout", "cancelled"}:
                 try:
                     os.killpg(process.pid, signal.SIGTERM)
                     process.wait(timeout=2)
