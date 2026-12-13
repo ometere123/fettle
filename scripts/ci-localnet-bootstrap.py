@@ -26,7 +26,7 @@ def main() -> int:
     validate_local_endpoint(ENDPOINT)
     report = {'schema': 'fettle-ci-localnet-lifecycle-v1', 'status': 'in-progress',
               'endpoint': ENDPOINT, 'sdk': bt.__version__, 'stages': [],
-              'limitations': ['Participant stake and validator permission, signed task, weight and native service lifecycle are not yet covered.']}
+              'limitations': ['Participant stake, validator permission and chain weight operations are not yet covered; miner task uses direct loopback rather than a routable registered axon.']}
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     def save() -> None:
         OUTPUT.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n', encoding='utf-8')
@@ -119,6 +119,7 @@ def main() -> int:
                   finalized_block=client.finalized_block)
 
             registered = []
+            participant_wallets = {}
             for role in ('miner', 'validator'):
                 participant = bt.wallet(name=role, hotkey=role, path=wallet_dir)
                 participant.create_new_coldkey(use_password=False, suppress=True)
@@ -152,9 +153,13 @@ def main() -> int:
                 observed = {'role': role, 'coldkey': coldkey, 'hotkey': hotkey,
                             'uid': int(neuron.uid), 'validator_permit': bool(neuron.validator_permit)}
                 registered.append(observed)
+                participant_wallets[role] = participant
                 stage('participant-registration', status='passed', netuid=netuid, participant=observed,
                       receipt=receipt, finalized_block=finalized,
                       elapsed_seconds=round(time.monotonic()-started, 3))
+            from ci_localnet_services import run_services
+
+            run_services(client, owner, participant_wallets['miner'], participant_wallets['validator'], netuid, stage)
         report['status'] = 'partial'
         save()
         print(json.dumps({'status': report['status'], 'genesis_hash': genesis, 'netuid': netuid,
