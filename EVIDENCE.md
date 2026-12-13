@@ -254,7 +254,7 @@ Evidence records observations and their limits; artifacts are not claims of inde
 
 ## E030 — Hosted CI on the current main head
 
-- **Runner:** GitHub Actions run `49063269919` checked out exact main head `9589b18c5805ccbc42514ed8fbb5be9a0333768a`; all jobs passed from `2026-12-13T03:46:58Z` through `03:47:53Z`. The only changes since the source head in E029 were evidence/status documentation.
+- **Runner:** GitHub Actions run `49063452104` checked out exact main head `f93ee641c4dc3f559a9a0af1f76192141db198b3`; all jobs passed from `2026-12-13T03:49:09Z` through `03:50:01Z`. The changes since the source head in E029 were evidence/status documentation.
 - **Results:** `python-core` passed 47 unit/workspace/sandbox tests, Studio API checks and CLI smoke without installing the optional SDK. `starter-signed-http` passed the three separate CPU starter processes. `localnet-preflight` started the pinned official localnet and read genesis identity through SDK v11.3.11.
-- **Artifacts:** localnet preflight ID `16655205950` and signed CPU starter ID `16654812291`, each retained for 14 days. Public [workflow run and logs](https://github.com/ometere123/fettle/actions/runs/49063269919).
+- **Artifacts:** localnet preflight ID `16654089345` and signed CPU starter ID `16655170543`, each retained for 14 days. Public [workflow run and logs](https://github.com/ometere123/fettle/actions/runs/49063452104).
 - **Limit:** as in E029, hosted Subtensor is a read-only preflight; it did not set up a subnet, identities, signed chain-backed HTTP, weights or native services. G0.9 remains in progress (B007).
