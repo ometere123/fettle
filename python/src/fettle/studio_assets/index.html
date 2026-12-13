@@ -124,7 +124,11 @@
           <div class="context-section">
             <div class="context-label">RUNNER</div>
             <div class="context-value"><span class="runner-square" aria-hidden="true"></span><span id="context-runner">Not started</span></div>
-            <div class="context-detail">No execution service is connected</div>
+            <div class="context-detail">Runs project Python tests in an isolated local sandbox.</div>
+            <button class="button quiet" id="runner-start" type="button">Run project tests</button>
+            <button class="button quiet" id="runner-cancel" type="button" disabled>Cancel</button>
+            <p id="runner-detail" role="status" aria-live="polite">No test job selected.</p>
+            <details><summary>Test output</summary><pre id="runner-output">No output yet.</pre></details>
           </div>
           <div class="context-section current-file-context">
             <div class="context-label">CURRENT FILE</div>

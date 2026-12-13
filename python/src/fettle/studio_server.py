@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from fettle.core.contracts import ContractError
 from fettle.academy import check_lesson, lesson_details, list_lessons
+from fettle.runtime import jobs
 from fettle.workspace import (
     list_project_files,
     project_summary,
@@ -189,6 +190,14 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             if parsed.path == "/v1/academy":
                 self._json(HTTPStatus.OK, {"lessons": list_lessons(), "lesson": lesson_details("first-transform")})
                 return
+            if parsed.path == "/v1/runner/job":
+                job_id = parse_qs(parsed.query).get("id", [""])[0]
+                job = jobs.inspect(job_id)
+                if job["project_root"] != str(self.server.project_root):
+                    self._error(HTTPStatus.NOT_FOUND, "Runner job not found for this project")
+                    return
+                self._json(HTTPStatus.OK, job)
+                return
             if parsed.path == "/v1/files":
                 self._json(HTTPStatus.OK, {"files": list_project_files(self.server.project_root)})
                 return
@@ -230,6 +239,22 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         if body is None:
             return
         try:
+            if parsed.path == "/v1/runner/start":
+                if set(body) != {"allow_project_code", "timeout_seconds"} or body["allow_project_code"] is not True:
+                    self._error(HTTPStatus.BAD_REQUEST, "Explicit project-code consent and timeout are required")
+                    return
+                self._json(HTTPStatus.ACCEPTED, jobs.start_test(self.server.project_root, timeout_seconds=body["timeout_seconds"], allow_project_code=True))
+                return
+            if parsed.path == "/v1/runner/cancel":
+                if set(body) != {"id"} or not isinstance(body["id"], str):
+                    self._error(HTTPStatus.BAD_REQUEST, "Runner job ID is required")
+                    return
+                job = jobs.inspect(body["id"])
+                if job["project_root"] != str(self.server.project_root):
+                    self._error(HTTPStatus.NOT_FOUND, "Runner job not found for this project")
+                    return
+                self._json(HTTPStatus.OK, jobs.cancel(body["id"]))
+                return
             if parsed.path == "/v1/academy/check":
                 if set(body) != {"lesson_id"} or not isinstance(body["lesson_id"], str):
                     self._error(HTTPStatus.BAD_REQUEST, "lesson_id is required")

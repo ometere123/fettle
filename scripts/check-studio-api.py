@@ -111,6 +111,30 @@ def main() -> int:
             assert status == 200 and json.loads(check_body)["status"] == "passed"
             results["academy_real_starter_check"] = "passed"
 
+            status, _, _ = request(
+                origin + "/v1/runner/start", method="POST", headers={"Origin": origin, "Cookie": cookie},
+                body={"allow_project_code": False, "timeout_seconds": 10},
+            )
+            assert status == 400
+            (root / "tests" / "test_example.py").write_text(
+                "import unittest\nclass Example(unittest.TestCase):\n def test_true(self): self.assertTrue(True)\n"
+            )
+            status, _, job_body = request(
+                origin + "/v1/runner/start", method="POST", headers={"Origin": origin, "Cookie": cookie},
+                body={"allow_project_code": True, "timeout_seconds": 20},
+            )
+            assert status == 202
+            job_id = json.loads(job_body)["id"]
+            deadline = time.monotonic() + 25
+            while time.monotonic() < deadline:
+                status, _, job_body = request(origin + "/v1/runner/job?id=" + job_id, headers={"Cookie": cookie})
+                job = json.loads(job_body)
+                if job["status"] not in ("queued", "running"):
+                    break
+                time.sleep(0.1)
+            assert status == 200 and job["status"] == "passed", job
+            results["runner_sandboxed_job"] = job["status"]
+
             status, _, created_body = request(
                 origin + "/v1/file",
                 method="PUT",

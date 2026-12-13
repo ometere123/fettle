@@ -12,6 +12,42 @@ const state = {
 const $ = (id) => document.getElementById(id);
 const fileList = $("file-list");
 const editor = $("editor");
+let runnerJobId = null;
+let runnerTimer = null;
+
+async function refreshRunner() {
+  if (!runnerJobId) return;
+  try {
+    const job = await api(`/v1/runner/job?id=${encodeURIComponent(runnerJobId)}`);
+    const active = ["queued", "running"].includes(job.status);
+    $("context-runner").textContent = job.status;
+    $("runner-mini-state").textContent = job.status;
+    $("runner-banner-state").textContent = `TEST ${job.status.toUpperCase()}`;
+    $("runner-detail").textContent = `Job ${job.id} · ${job.status}${job.recovery ? ` · ${job.recovery}` : ""}`;
+    $("runner-output").textContent = job.result ? JSON.stringify(job.result, null, 2) : "Output available when the job finishes.";
+    $("runner-cancel").disabled = !active;
+    $("runner-start").disabled = active;
+    if (active) runnerTimer = window.setTimeout(refreshRunner, 1000);
+  } catch (error) { $("runner-detail").textContent = `Runner status unavailable: ${error.message}`; }
+}
+
+$("runner-start").addEventListener("click", async () => {
+  if (!window.confirm("Run this project's Python tests in the local sandbox? Review the project code before allowing execution.")) return;
+  try {
+    const job = await api("/v1/runner/start", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({allow_project_code: true, timeout_seconds: 120})});
+    runnerJobId = job.id;
+    sessionStorage.setItem("fettle.runner.job", job.id);
+    window.clearTimeout(runnerTimer);
+    await refreshRunner();
+  } catch (error) { $("runner-detail").textContent = `Could not start: ${error.message}`; }
+});
+$("runner-cancel").addEventListener("click", async () => {
+  try {
+    await api("/v1/runner/cancel", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id: runnerJobId})});
+    window.clearTimeout(runnerTimer);
+    await refreshRunner();
+  } catch (error) { $("runner-detail").textContent = `Could not cancel: ${error.message}`; }
+});
 
 function showToast(message, isError = false) {
   const toast = $("toast");
@@ -68,6 +104,8 @@ async function connect() {
   state.files = files.files;
   renderProject();
   renderFiles(state.files);
+  runnerJobId = sessionStorage.getItem("fettle.runner.job");
+  if (runnerJobId) await refreshRunner();
   if (state.files.length) await openFile(state.files[0]);
   else renderEmpty();
   $("statusbar-message").textContent = "Local project ready";
