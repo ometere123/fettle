@@ -14,6 +14,7 @@ dependencies = []
 
 [project.optional-dependencies]
 bittensor = ["bittensor==11.3.11"]
+mcp = ["mcp==1.29.0"]
 test = ["jsonschema>=4.23,<5"]
 
 [project.scripts]
