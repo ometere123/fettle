@@ -26,6 +26,7 @@ async function refreshRunner() {
     $("runner-detail").textContent = `Job ${job.id} · ${job.status}${job.recovery ? ` · ${job.recovery}` : ""}`;
     $("runner-output").textContent = job.result ? JSON.stringify(job.result, null, 2) : "Output available when the job finishes.";
     $("runner-cancel").disabled = !active;
+    $("runner-recover").disabled = job.status !== "interrupted";
     $("runner-start").disabled = active;
     if (active) runnerTimer = window.setTimeout(refreshRunner, 1000);
   } catch (error) { $("runner-detail").textContent = `Runner status unavailable: ${error.message}`; }
@@ -47,6 +48,15 @@ $("runner-cancel").addEventListener("click", async () => {
     window.clearTimeout(runnerTimer);
     await refreshRunner();
   } catch (error) { $("runner-detail").textContent = `Could not cancel: ${error.message}`; }
+});
+$("runner-recover").addEventListener("click", async () => {
+  if (!window.confirm("Start a fresh sandbox test job for this interrupted run? Review the project code before allowing execution.")) return;
+  try {
+    const job = await api("/v1/runner/recover", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id: runnerJobId, allow_project_code: true})});
+    runnerJobId = job.id;
+    sessionStorage.setItem("fettle.runner.job", job.id);
+    await refreshRunner();
+  } catch (error) { $("runner-detail").textContent = `Could not recover: ${error.message}`; }
 });
 
 function showToast(message, isError = false) {

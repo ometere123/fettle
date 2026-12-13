@@ -125,6 +125,11 @@ def main() -> int:
             )
             assert status == 202
             job_id = json.loads(job_body)["id"]
+            status, _, _ = request(
+                origin + "/v1/runner/recover", method="POST", headers={"Origin": origin, "Cookie": cookie},
+                body={"id": job_id, "allow_project_code": False},
+            )
+            assert status == 400
             deadline = time.monotonic() + 25
             while time.monotonic() < deadline:
                 status, _, job_body = request(origin + "/v1/runner/job?id=" + job_id, headers={"Cookie": cookie})

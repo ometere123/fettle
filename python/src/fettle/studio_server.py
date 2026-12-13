@@ -245,15 +245,22 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
                     return
                 self._json(HTTPStatus.ACCEPTED, jobs.start_test(self.server.project_root, timeout_seconds=body["timeout_seconds"], allow_project_code=True))
                 return
-            if parsed.path == "/v1/runner/cancel":
-                if set(body) != {"id"} or not isinstance(body["id"], str):
+            if parsed.path in {"/v1/runner/cancel", "/v1/runner/recover"}:
+                allowed = {"id"} if parsed.path.endswith("/cancel") else {"id", "allow_project_code"}
+                if set(body) != allowed or not isinstance(body["id"], str):
                     self._error(HTTPStatus.BAD_REQUEST, "Runner job ID is required")
                     return
                 job = jobs.inspect(body["id"])
                 if job["project_root"] != str(self.server.project_root):
                     self._error(HTTPStatus.NOT_FOUND, "Runner job not found for this project")
                     return
-                self._json(HTTPStatus.OK, jobs.cancel(body["id"]))
+                if parsed.path.endswith("/recover"):
+                    if body["allow_project_code"] is not True:
+                        self._error(HTTPStatus.BAD_REQUEST, "Explicit project-code consent is required")
+                        return
+                    self._json(HTTPStatus.ACCEPTED, jobs.recover(body["id"], allow_project_code=True))
+                else:
+                    self._json(HTTPStatus.OK, jobs.cancel(body["id"]))
                 return
             if parsed.path == "/v1/academy/check":
                 if set(body) != {"lesson_id"} or not isinstance(body["lesson_id"], str):
