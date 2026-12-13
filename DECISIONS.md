@@ -90,4 +90,12 @@
 
 **Reason:** A reproducible non-AI baseline can be exercised against real starter processes without inventing semantic quality, chain state or Gamma use.
 
-**Trade-off:** Exact match does not measure semantic correctness, and the user-provided cap is not proof of the current subnet maximum. F10 remains incomplete until a fresh official hyperparameter read binds the cap and an actual authorized chain operation is reconciled to state.
+**Trade-off:** Exact match does not measure semantic correctness. The generic planner's cap is caller-supplied; only the local chain planner binds its cap to a finalized SDK snapshot. F10 remains incomplete until an actual authorized chain operation is reconciled to state.
+
+## D013 — Bind local projects to verified chain genesis before planning
+
+**Decision:** Local chain planning is available only to a project explicitly in local mode, bound to a loopback Subtensor endpoint and its genesis hash. Planning rechecks that identity, reads hyperparameters and active neurons at one finalized block through the pinned Bittensor v11 SDK, uses the on-chain weight limit, and emits a digested unsigned plan. Binding changes only the project manifest using compare-and-swap; neither command accesses a wallet or submits a chain operation.
+
+**Reason:** A score plan must be scoped to the exact chain identity and state it was derived from. Re-reading one finalized snapshot and rejecting genesis changes avoids silently applying stale limits to a different local chain.
+
+**Trade-off:** The command is intentionally local-only; testnet/mainnet reads and weight dispatch require separate reviewed flows. The pinned Subtensor node prunes genesis state, so genesis is read through standard `chain_getBlockHash(0)` JSON-RPC; all finalized block and subnet data use the official typed SDK API.
