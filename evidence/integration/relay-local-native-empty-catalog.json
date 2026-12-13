@@ -1,0 +1,14 @@
+{
+  "chain_write": false,
+  "endpoint": "ws://127.0.0.1:9944",
+  "finalized_block": 2603,
+  "finalized_hash": "0xf68f615833f0c13f142d099cbcba7709d48ab104322be22d5a9fcfcbe505d6f3",
+  "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+  "manifest_digest": "sha256:613ed0f41e3d08d6e6ef1a015f0e0b2b62d0b841429fa3a249df3a95e666cc20",
+  "netuid": 2,
+  "network_scope": "local",
+  "schema": "fettle-native-service-catalog-v1",
+  "services": [],
+  "source": "official-sdk-subnets.services",
+  "wallet_accessed": false
+}

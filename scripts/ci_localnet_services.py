@@ -23,6 +23,9 @@ import bittensor as bt
 from fettle.core.contracts import canonical_json
 from fettle.evaluation import evaluate_exact_json
 from fettle.network import _genesis_hash
+from fettle.network import bind_local_project
+from fettle.relay.discovery import inspect_local_service
+from fettle.workspace import initialize_project
 
 ROOT = Path(__file__).resolve().parents[1]
 GENESIS = "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77"
@@ -168,6 +171,26 @@ def run_services(client: Any, owner: Any, miner: Any, validator: Any, netuid: in
               publisher_uid=uids["owner"], url=SERVICE_URL, receipt=receipt, finalized_block=finalized,
               document_sha256="sha256:" + hashlib.sha256(document_raw).hexdigest(),
               openapi_sha256="sha256:" + hashlib.sha256(spec_raw).hexdigest(), gamma_used=False)
+        # Verify the product-facing Relay inspector against the same finalized
+        # chain record and the running service. This is an independent read;
+        # the project manifest is temporary and no wallet is accessed.
+        with tempfile.TemporaryDirectory(prefix="fettle-relay-discovery-") as project_dir:
+            project = Path(project_dir) / "project"
+            initialize_project(project, project_id="ci_relay_discovery", name="CI Relay discovery")
+            bind_local_project(project, ENDPOINT)
+            inspected = inspect_local_service(project, netuid, owner_hotkey)
+            if (inspected["genesis_hash"] != GENESIS or inspected["owner"] is not True
+                    or inspected["document_sha256"] != "sha256:" + hashlib.sha256(document_raw).hexdigest()
+                    or len(inspected["openapi"]) != 1
+                    or inspected["openapi"][0]["sha256"] != "sha256:" + hashlib.sha256(spec_raw).hexdigest()
+                    or inspected["operation_tested"] is not False
+                    or inspected["wallet_accessed"] is not False or inspected["chain_write"] is not False):
+                raise RuntimeError("Relay native-service inspection did not match chain/document provenance")
+            stage("relay-native-inspection", status="passed", netuid=netuid, publisher_hotkey=owner_hotkey,
+                  finalized_block=inspected["finalized_block"], finalized_hash=inspected["finalized_hash"],
+                  document_sha256=inspected["document_sha256"], openapi_sha256=inspected["openapi"][0]["sha256"],
+                  document_provenance=inspected["document_provenance"], operation_tested=False,
+                  wallet_accessed=False, chain_write=False)
         executable = shutil.which("btcli")
         if executable is None:
             raise RuntimeError("official btcli executable unavailable")
