@@ -75,7 +75,7 @@ fettle weights chain-plan --project ../my-subnet --netuid 2 --input '{"scores":{
 
 Local binding rejects non-loopback endpoints, non-local projects and a changed genesis. The chain plan records its finalized block/hash, parameter digest and project manifest digest. It does not access a wallet, spend Gamma or submit weights. Testnet and mainnet chain-plan reads are not enabled by this command yet.
 
-`apply-local` adds a two-step, local-only path through the official SDK. The first invocation quotes the SDK operation under a 0-TAO policy, identifies the local chain and prints a review digest without loading a private key. After reviewing the chain, netuid, weights, signer names and fee quote, repeat the exact command with `--confirm-digest sha256:...`. Fettle rechecks the digest, submits once without retries, waits for finality, then reads the signing hotkey's applied weights and pending commits. If the process loses the RPC response, it reports an unknown outcome and instructs you to read chain state before retrying.
+`apply-local` adds a two-step, local-only path through the official SDK. The first invocation quotes the SDK operation under a 0-TAO policy, identifies the local chain and prints a review digest plus an expiry epoch without loading a private key. The approval expires after five minutes. After reviewing the chain, netuid, weights, signer names and fee quote, repeat the exact command with both `--confirm-digest sha256:...` and `--confirm-expires-at <epoch>`. The digest covers the expiry; stale or changed plans fail closed. Fettle submits once without retries, waits for finality, then reads the signing hotkey's applied weights and pending commits. If the process loses the RPC response, it reports an unknown outcome and instructs you to read chain state before retrying.
 
 ```bash
 fettle weights apply-local --project ../my-subnet --netuid 2 \
@@ -84,7 +84,8 @@ fettle weights apply-local --project ../my-subnet --netuid 2 \
 # Review the approval_digest and operation details in the output, then:
 fettle weights apply-local --project ../my-subnet --netuid 2 \
   --input '{"scores":{"1":"1"}}' --wallet localnet-alice --hotkey owner \
-  --wallet-path .runtime/wallets --confirm-digest sha256:... --json
+  --wallet-path .runtime/wallets --confirm-digest sha256:... \
+  --confirm-expires-at <epoch> --json
 ```
 
 The command accepts loopback localnet projects only, requires the pinned SDK and a zero-fee quote, and does not expose remote-network or Gamma operations. The wallet path is local and never included in the review output. This command does not support commit/reveal yet; the result is either applied direct weights, a pending on-chain commit, or an explicit unreconciled state.

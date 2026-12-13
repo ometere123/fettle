@@ -7,10 +7,13 @@ import json
 import re
 from decimal import Decimal
 from pathlib import Path
+import time
 from typing import Any
 
 from fettle.core.contracts import ContractError
 from fettle.network import EXPECTED_BITTENSOR_VERSION, _client, _facts, plan_local_weights
+
+APPROVAL_TTL_SECONDS = 300
 
 
 def _approval_digest(review: dict[str, Any]) -> str:
@@ -31,6 +34,26 @@ def _wallet_label(value: str, field: str) -> str:
     if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", value):
         raise ContractError(f"{field} must be a wallet name of 1–64 letters, numbers, '.', '_' or '-'")
     return value
+
+
+def _approval_expiry(
+    confirm_digest: str | None,
+    confirm_expires_at: int | None,
+    *,
+    now: int | None = None,
+) -> int:
+    current = int(time.time()) if now is None else now
+    if confirm_digest is None:
+        if confirm_expires_at is not None:
+            raise ContractError("--confirm-expires-at can only accompany --confirm-digest")
+        return current + APPROVAL_TTL_SECONDS
+    if isinstance(confirm_expires_at, bool) or not isinstance(confirm_expires_at, int):
+        raise ContractError("--confirm-digest requires the approval expiry epoch printed by the review step")
+    if confirm_expires_at <= current:
+        raise ContractError("weight approval has expired; request a fresh review")
+    if confirm_expires_at > current + APPROVAL_TTL_SECONDS:
+        raise ContractError("weight approval expiry is beyond the five-minute review window")
+    return confirm_expires_at
 
 
 def _weight_rows(chain_plan: dict[str, Any]) -> tuple[list[int], list[float]]:
@@ -102,6 +125,7 @@ def apply_local_weights(
     hotkey_name: str,
     wallet_path: Path,
     confirm_digest: str | None = None,
+    confirm_expires_at: int | None = None,
 ) -> dict[str, Any]:
     """Show an SDK-reviewed local weight plan or submit it after digest approval.
 
@@ -114,6 +138,7 @@ def apply_local_weights(
     hotkey_name = _wallet_label(hotkey_name, "hotkey name")
     if confirm_digest is not None and not re.fullmatch(r"sha256:[0-9a-f]{64}", confirm_digest):
         raise ContractError("approval digest must be sha256 followed by 64 lowercase hexadecimal characters")
+    expires_at = _approval_expiry(confirm_digest, confirm_expires_at)
 
     chain_plan = plan_local_weights(root, netuid, scores)
     if chain_plan["chain_parameters"].get("commit_reveal_weights_enabled") is not False:
@@ -174,6 +199,7 @@ def apply_local_weights(
             "hotkey_name": hotkey_name,
             "sdk_plan": sdk_plan_json,
             "max_fee_tao": "0",
+            "approval_expires_at_epoch": expires_at,
         }
         approval_digest = _approval_digest(review)
         preview = {
@@ -189,6 +215,7 @@ def apply_local_weights(
             "weights": chain_plan["weights"],
             "sdk_plan": sdk_plan_json,
             "approval_digest": approval_digest,
+            "approval_expires_at_epoch": expires_at,
             "approval_required": True,
             "dispatch": "not-submitted",
             "chain_write": False,
@@ -204,6 +231,13 @@ def apply_local_weights(
                 "status": "approval-mismatch",
                 "approval_required": True,
                 "error": "the supplied approval digest does not match the current chain and SDK plan",
+            }
+        if int(time.time()) >= expires_at:
+            return {
+                **preview,
+                "status": "approval-expired",
+                "approval_required": False,
+                "error": "weight approval expired before dispatch; request a fresh review",
             }
 
         # Recheck chain identity immediately before the policy-gated signer path.

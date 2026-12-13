@@ -254,6 +254,7 @@ def main(argv: list[str] | None = None) -> int:
     weight_apply.add_argument("--hotkey", required=True, help="wallet hotkey name")
     weight_apply.add_argument("--wallet-path", default="~/.bittensor/wallets")
     weight_apply.add_argument("--confirm-digest", help="exact sha256 digest from the reviewed first invocation")
+    weight_apply.add_argument("--confirm-expires-at", type=int, help="expiry epoch printed with the reviewed digest")
     weight_apply.add_argument("--json", action="store_true")
     starter = sub.add_parser("starter", help="inspect, evaluate or serve a deterministic CPU starter")
     starter_actions = starter.add_subparsers(dest="starter_action", required=True)
@@ -520,6 +521,7 @@ def main(argv: list[str] | None = None) -> int:
                     hotkey_name=args.hotkey,
                     wallet_path=Path(args.wallet_path),
                     confirm_digest=args.confirm_digest,
+                    confirm_expires_at=args.confirm_expires_at,
                 )
         except (OSError, ContractError) as exc:
             print(f"Weight operation rejected: {exc}", file=sys.stderr)
@@ -541,8 +543,10 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"UID {row['uid']:<5} score={row['score']:<8} weight={row['weight']}")
                 if result.get("approval_digest"):
                     print(f"Approval digest: {result['approval_digest']}")
+                if result.get("approval_expires_at_epoch"):
+                    print(f"Approval expires at epoch: {result['approval_expires_at_epoch']}")
                 if result["status"] == "approval-required":
-                    print("Review the plan, then repeat the command with --confirm-digest and this exact digest.")
+                    print("Review the plan, then repeat the command with --confirm-digest and --confirm-expires-at from this review.")
                 elif result["status"] == "verified-localnet":
                     print("Finalized local chain readback matches the approved weights.")
                 elif result["status"] == "submitted-pending":

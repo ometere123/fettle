@@ -67,6 +67,20 @@ class CliWorkflowTests(unittest.TestCase):
             self.assertIn("bind this local project", result.stderr)
             self.assertFalse((Path(parent) / "wallets").exists())
 
+    def test_expired_weight_approval_is_rejected_before_project_or_wallet_access(self) -> None:
+        with tempfile.TemporaryDirectory() as parent:
+            root = Path(parent) / "does-not-exist"
+            wallet_path = Path(parent) / "wallets"
+            result = self.call(
+                "weights", "apply-local", "--project", str(root), "--netuid", "2",
+                "--input", '{"scores":{"1":"1"}}', "--wallet", "disposable",
+                "--hotkey", "owner", "--wallet-path", str(wallet_path),
+                "--confirm-digest", "sha256:" + "a" * 64, "--confirm-expires-at", "1", "--json",
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("approval has expired", result.stderr)
+            self.assertFalse(wallet_path.exists())
+
     def test_cli_project_editor_draft_and_portable_export(self) -> None:
         with tempfile.TemporaryDirectory() as parent:
             root = Path(parent) / "real-project"
