@@ -31,6 +31,7 @@ from fettle.workspace import (
     search_project,
     write_project_file,
 )
+from fettle.starters import STARTERS, evaluate_starter, list_starters, parse_trusted_callers, serve_starter
 
 
 def _doctor() -> dict[str, object]:
@@ -220,6 +221,21 @@ def main(argv: list[str] | None = None) -> int:
     studio = sub.add_parser("studio", help="serve the local, loopback-only project editor")
     studio.add_argument("--project", default=None)
     studio.add_argument("--port", type=int, default=0, help="loopback TCP port (default: choose an available port)")
+    starter = sub.add_parser("starter", help="inspect, evaluate or serve a deterministic CPU starter")
+    starter_actions = starter.add_subparsers(dest="starter_action", required=True)
+    starter_list = starter_actions.add_parser("list", help="list the CPU starters")
+    starter_list.add_argument("--json", action="store_true")
+    starter_evaluate = starter_actions.add_parser("evaluate", help="evaluate one starter input without starting a service")
+    starter_evaluate.add_argument("name", choices=tuple(STARTERS))
+    starter_evaluate.add_argument("--input", required=True, help="JSON object or '-' to read stdin")
+    starter_evaluate.add_argument("--json", action="store_true")
+    starter_serve = starter_actions.add_parser("serve", help="serve a signed CPU starter on loopback; this does not publish it on chain")
+    starter_serve.add_argument("name", choices=tuple(STARTERS))
+    starter_serve.add_argument("--owner-hotkey", required=True, help="receiver hotkey SS58 address; only its public address is used")
+    starter_serve.add_argument("--trusted-caller", action="append", default=[], metavar="HOTKEY=SCHEME")
+    starter_serve.add_argument("--allow-caller", action="append", default=[], metavar="HOTKEY")
+    starter_serve.add_argument("--bind", default="127.0.0.1", choices=("127.0.0.1",))
+    starter_serve.add_argument("--port", type=int, default=8765)
     args = parser.parse_args(argv)
     if args.command == "doctor":
         result = _doctor()
@@ -413,6 +429,46 @@ def main(argv: list[str] | None = None) -> int:
             serve(root, args.port)
         except (OSError, ContractError) as exc:
             print(f"Studio could not start: {exc}", file=sys.stderr)
+            return 3
+        return 0
+    if args.command == "starter":
+        if args.starter_action == "list":
+            result = list_starters()
+            if args.json:
+                _print_json(result)
+            else:
+                for item in result:
+                    print(f"{item['name']:<12} {item['description']}  ({item['runtime']}, no payment)")
+            return 0
+        if args.starter_action == "evaluate":
+            try:
+                raw = sys.stdin.read(16_385) if args.input == "-" else args.input
+                payload = json.loads(raw)
+                result = {"starter": args.name, "output": evaluate_starter(args.name, payload)}
+            except (json.JSONDecodeError, ValueError, OSError) as exc:
+                print(f"Starter input rejected: {exc}", file=sys.stderr)
+                return 2
+            if args.json:
+                _print_json(result)
+            else:
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+        try:
+            try:
+                import bittensor as bt
+            except ImportError as exc:
+                raise ContractError("signed starter services need the optional SDK: install with `pip install -e '.[bittensor]'`") from exc
+            trusted_callers = parse_trusted_callers(args.trusted_caller, parse_scheme=bt.http_auth.parse_crypto_type)
+            serve_starter(
+                args.name,
+                owner_hotkey=args.owner_hotkey,
+                trusted_callers=trusted_callers,
+                allowed_callers=set(args.allow_caller),
+                port=args.port,
+                bind=args.bind,
+            )
+        except (ContractError, OSError, ValueError) as exc:
+            print(f"Starter service could not start: {exc}", file=sys.stderr)
             return 3
         return 0
     if args.command == "evidence-verify":

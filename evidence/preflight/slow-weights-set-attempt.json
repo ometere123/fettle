@@ -1,0 +1,15 @@
+{
+  "success": false,
+  "message": "The caller is setting non-self weights or a service without being a permitted validator.",
+  "block_hash": "0x6c011ffcc653b28e1dbdfe7d52bb560de1da7639e67a63e238135d8e88e2abb3",
+  "extrinsic_id": "132-0002",
+  "fee_tao": 0.0,
+  "error": {
+    "message": "The caller is setting non-self weights or a service without being a permitted validator.",
+    "name": "NeuronNoValidatorPermit",
+    "code": "not_authorized",
+    "remediation": "this hotkey lacks a validator permit on the subnet; increase stake weight into the top-K or wait for the next epoch (`btcli subnets metagraph`) — resigning with another key will not help",
+    "description": "The hotkey tried to set weights on other neurons, or to publish a service other than the subnet owner's, without holding a validator permit on that subnet. Check `ValidatorPermit` for the neuron's uid (e.g. via the metagraph or `btcli subnets metagraph`) and whether its stake ranks it as a validator.",
+    "docs_url": "https://www.bittensor.com/docs/errors/chain/NeuronNoValidatorPermit"
+  }
+}

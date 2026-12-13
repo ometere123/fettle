@@ -1,0 +1,24 @@
+{
+  "op": "set_hyperparameter",
+  "summary": "set hyperparameter network_pow_registration_allowed=1 on netuid 2",
+  "signer": "coldkey",
+  "signer_address": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+  "args": {
+    "netuid": 2,
+    "name": "network_pow_registration_allowed",
+    "value": 1
+  },
+  "fee_tao": 6.1322e-05,
+  "shielded": false,
+  "spend_tao": null,
+  "spend_unbounded": false,
+  "effects": [
+    "set hyperparameter network_pow_registration_allowed=1 on netuid 2"
+  ],
+  "warnings": [],
+  "violations": [],
+  "ok": true,
+  "preview": {},
+  "docs_url": "https://www.bittensor.com/docs/tx/set-hyperparameter",
+  "command": "btcli --network ws://127.0.0.1:9944 --wallet-path .runtime/wallets --wallet localnet-alice --wallet-hotkey owner --yes --no-mev-shield hparams set --netuid 2 --name network_pow_registration_allowed --value true"
+}

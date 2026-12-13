@@ -1,0 +1,10 @@
+{
+  "elapsed_seconds": 1601.1,
+  "finalized_block": 125,
+  "finalized_hash": "0x86450b893f29d6faa42165189507a60d72a38a6f883f0b761b9cd6f275ce0c37",
+  "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+  "network": "local slow-block pinned Subtensor",
+  "start_block": 25,
+  "status": "passed",
+  "target_block": 125
+}

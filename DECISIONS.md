@@ -59,3 +59,19 @@
 **Reason:** Transaction inclusion and local HTTP success do not establish weight application or provider discovery. The Drand clock and address constraints are part of the observed runtime behavior.
 
 **Trade-off:** G0.5/G0.7 stay open until a routable runner and compatible reveal schedule are reproduced. No fake public endpoint or weight state is introduced.
+
+## D009 — Keep the three CPU starters deterministic and local
+
+**Decision:** Provide transform, lexical retrieval and rule-based classification through one loopback-only `btauth/1` process protocol. Label these as unpublished, local services with no Gamma use.
+
+**Reason:** The starter acceptance needs useful real CPU workloads and runnable service processes without paid models, GPU access or invented chain/payment claims.
+
+**Trade-off:** Retrieval is lexical rather than embedding-based, and classification rules are intentionally inspectable. These starters do not establish provider discovery or native chain publication.
+
+## D010 — Isolate fast and slow localnet data
+
+**Decision:** Default the official pinned localnet launcher to a named slow-block volume. Refuse to start, stop or reset a container if the requested image, block mode or data volume does not match.
+
+**Reason:** The fast localnet's 10-block admin freeze window prevented parameter changes and its weight reveal was not applied. Preserving that state while opening a separate slow-block path retains the failure evidence and protects the alternate chain volume.
+
+**Trade-off:** Switching a managed container's runtime mode requires explicit confirmation and a selected volume; concurrent block modes require separate container/port configuration.

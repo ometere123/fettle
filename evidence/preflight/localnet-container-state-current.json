@@ -1,0 +1,49 @@
+[
+  {
+    "command": [
+      "False",
+      "--no-purge"
+    ],
+    "host_rpc_port": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "9944"
+      }
+    ],
+    "image": "ghcr.io/raofoundation/subtensor-localnet@sha256:6199daa887c28a3fcbc6524ba4e34a714ab9c0c9e181d1da90eca97c2f27cd9e",
+    "labels": {
+      "org.fettle.managed": "true",
+      "org.fettle.purpose": "localnet-g0-slow-weights",
+      "org.opencontainers.image.revision": "91ecc5cc1ee943ff2c783c0cca64ef49795f0ad8"
+    },
+    "name": "fettle-localnet",
+    "state": "running",
+    "volumes": [
+      {
+        "destination": "/tmp",
+        "name": "fettle-slowlocalnet-data"
+      }
+    ]
+  },
+  {
+    "command": [
+      "True",
+      "--no-purge"
+    ],
+    "host_rpc_port": null,
+    "image": "ghcr.io/raofoundation/subtensor-localnet@sha256:6199daa887c28a3fcbc6524ba4e34a714ab9c0c9e181d1da90eca97c2f27cd9e",
+    "labels": {
+      "org.fettle.managed": "true",
+      "org.fettle.purpose": "localnet",
+      "org.opencontainers.image.revision": "91ecc5cc1ee943ff2c783c0cca64ef49795f0ad8"
+    },
+    "name": "fettle-localnet-fast-e012",
+    "state": "exited",
+    "volumes": [
+      {
+        "destination": "/tmp",
+        "name": "fettle-localnet-data"
+      }
+    ]
+  }
+]

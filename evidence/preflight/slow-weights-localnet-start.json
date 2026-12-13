@@ -1,0 +1,15 @@
+{
+  "block_time_seconds": 12,
+  "configured_command": [
+    "False",
+    "--no-purge"
+  ],
+  "finalized_head": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+  "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+  "image": "ghcr.io/raofoundation/subtensor-localnet@sha256:6199daa887c28a3fcbc6524ba4e34a714ab9c0c9e181d1da90eca97c2f27cd9e",
+  "local_account_funding_only": true,
+  "mode": "official-pinned-subtensor-localnet-slow-blocks",
+  "rpc": "http://127.0.0.1:9944",
+  "system_chain": "Bittensor",
+  "system_version": "4.0.0-dev-91ecc5cc1ee"
+}

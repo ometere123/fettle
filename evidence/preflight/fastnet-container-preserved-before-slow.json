@@ -1,0 +1,48 @@
+{
+  "configured_command": [
+    "True",
+    "--no-purge"
+  ],
+  "container": "fettle-localnet",
+  "image": "ghcr.io/raofoundation/subtensor-localnet@sha256:6199daa887c28a3fcbc6524ba4e34a714ab9c0c9e181d1da90eca97c2f27cd9e",
+  "labels": {
+    "com.bittensor.image.authors": "operations@bittensor.com",
+    "com.bittensor.image.description": "Bittensor Subtensor local development network",
+    "com.bittensor.image.documentation": "https://bittensor.com/docs",
+    "com.bittensor.image.title": "raofoundation/subtensor-localnet",
+    "com.bittensor.image.vendor": "Rao Foundation",
+    "org.fettle.managed": "true",
+    "org.fettle.purpose": "localnet",
+    "org.opencontainers.image.authors": "operations@bittensor.com",
+    "org.opencontainers.image.description": "Subtensor local development network for CI and local testing",
+    "org.opencontainers.image.documentation": "https://github.com/RaoFoundation/subtensor/blob/main/docs/guides/local-development.mdx",
+    "org.opencontainers.image.licenses": "Apache-2.0",
+    "org.opencontainers.image.revision": "91ecc5cc1ee943ff2c783c0cca64ef49795f0ad8",
+    "org.opencontainers.image.source": "https://github.com/RaoFoundation/subtensor",
+    "org.opencontainers.image.title": "Subtensor Localnet",
+    "org.opencontainers.image.url": "https://github.com/RaoFoundation/subtensor/pkgs/container/subtensor-localnet",
+    "org.opencontainers.image.vendor": "Rao Foundation",
+    "org.opencontainers.image.version": "devnet"
+  },
+  "mounts": [
+    {
+      "destination": "/tmp",
+      "name": "fettle-localnet-data",
+      "type": "volume"
+    }
+  ],
+  "ports": {
+    "30334/tcp": null,
+    "30335/tcp": null,
+    "30336/tcp": null,
+    "9944/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "9944"
+      }
+    ],
+    "9945/tcp": null,
+    "9946/tcp": null
+  },
+  "state": "running"
+}

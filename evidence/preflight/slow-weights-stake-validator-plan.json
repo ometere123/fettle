@@ -1,0 +1,26 @@
+{
+  "op": "add_stake",
+  "summary": "stake τ0.100000000 to 5GrqHgaTzjpQZiqW8L699wEwseWtz4HopWQQNA4dm8eSGA2e on netuid 2 (fails if price moves >5.00%)",
+  "signer": "coldkey",
+  "signer_address": "5ERaxMKVjpHq5GL1kESHdZuCQodhKz2zcjyPfQbKWQFKesEA",
+  "args": {
+    "hotkey_ss58": "5GrqHgaTzjpQZiqW8L699wEwseWtz4HopWQQNA4dm8eSGA2e",
+    "netuid": 2,
+    "amount_tao": "0.1",
+    "slippage_protection": true,
+    "rate_tolerance": 0.05
+  },
+  "fee_tao": 0.000869285,
+  "shielded": false,
+  "spend_tao": 0.1,
+  "spend_unbounded": false,
+  "effects": [
+    "stake τ0.100000000 to 5GrqHgaTzjpQZiqW8L699wEwseWtz4HopWQQNA4dm8eSGA2e on netuid 2 (fails if price moves >5.00%)"
+  ],
+  "warnings": [],
+  "violations": [],
+  "ok": true,
+  "preview": {},
+  "docs_url": "https://www.bittensor.com/docs/tx/add-stake",
+  "command": "btcli --network ws://127.0.0.1:9944 --wallet-path .runtime/wallets --wallet local-validator --wallet-hotkey validator --yes --no-mev-shield stake add --netuid 2 --hotkey validator --amount 0.1"
+}

@@ -1,0 +1,73 @@
+{
+  "all_receipts_finalized": true,
+  "finalized_block": 36,
+  "finalized_head": "0xfe3186a43c7738f7af961f5355fb8090ff1fcd82a694b1a48f325fa99f5c24cd",
+  "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+  "network": "slow-block pinned localnet",
+  "receipts": [
+    {
+      "block": 5,
+      "canonical_hash": "0xbf030e87af874edf779a686f279a8489faebc23c0a7be551bd148869133fdd15",
+      "extrinsic_id": "5-0002",
+      "finalized": true,
+      "receipt": "slow-weights-subnet-create.json",
+      "receipt_hash": "0xbf030e87af874edf779a686f279a8489faebc23c0a7be551bd148869133fdd15"
+    },
+    {
+      "block": 6,
+      "canonical_hash": "0xdfe44837ad47c9d55ca67e3bd3a7f9446a2626692ef8e91403bb10ba108d3769",
+      "extrinsic_id": "6-0002",
+      "finalized": true,
+      "receipt": "slow-weights-disable-commit-reveal.json",
+      "receipt_hash": "0xdfe44837ad47c9d55ca67e3bd3a7f9446a2626692ef8e91403bb10ba108d3769"
+    },
+    {
+      "block": 9,
+      "canonical_hash": "0x05fa18366277865032d09220f907ffc019e81b2398825dabfdae193ffb141cb9",
+      "extrinsic_id": "9-0002",
+      "finalized": true,
+      "receipt": "slow-weights-enable-pow.json",
+      "receipt_hash": "0x05fa18366277865032d09220f907ffc019e81b2398825dabfdae193ffb141cb9"
+    },
+    {
+      "block": 11,
+      "canonical_hash": "0x45a89ee474851ac74c676240e6361059f560efac9a3fefd0558b668ed87875aa",
+      "extrinsic_id": "11-0002",
+      "finalized": true,
+      "receipt": "slow-weights-subnet-activate.json",
+      "receipt_hash": "0x45a89ee474851ac74c676240e6361059f560efac9a3fefd0558b668ed87875aa"
+    },
+    {
+      "block": 12,
+      "canonical_hash": "0x2db923248341df9ffaf882152c56b6edd1ace0fa43648ee53d3c5211d586402e",
+      "extrinsic_id": "12-0002",
+      "finalized": true,
+      "receipt": "slow-weights-register-miner.json",
+      "receipt_hash": "0x2db923248341df9ffaf882152c56b6edd1ace0fa43648ee53d3c5211d586402e"
+    },
+    {
+      "block": 16,
+      "canonical_hash": "0x817a7377e4421be699f55dd72931a02b5d684ae8bd73e11e31ab21035fe84483",
+      "extrinsic_id": "16-0002",
+      "finalized": true,
+      "receipt": "slow-weights-register-validator.json",
+      "receipt_hash": "0x817a7377e4421be699f55dd72931a02b5d684ae8bd73e11e31ab21035fe84483"
+    },
+    {
+      "block": 19,
+      "canonical_hash": "0x88fb8547e31b1abb4b6575e23203833954377d881c2bc22b687430bb716f149a",
+      "extrinsic_id": "19-0002",
+      "finalized": true,
+      "receipt": "slow-weights-fund-validator.json",
+      "receipt_hash": "0x88fb8547e31b1abb4b6575e23203833954377d881c2bc22b687430bb716f149a"
+    },
+    {
+      "block": 21,
+      "canonical_hash": "0x0b17e21f1a93a16a85b4df7b0e44e9f4d0c6dcd983ae1dcf54d0513f052b456d",
+      "extrinsic_id": "21-0002",
+      "finalized": true,
+      "receipt": "slow-weights-stake-validator.json",
+      "receipt_hash": "0x0b17e21f1a93a16a85b4df7b0e44e9f4d0c6dcd983ae1dcf54d0513f052b456d"
+    }
+  ]
+}

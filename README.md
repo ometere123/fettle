@@ -2,7 +2,7 @@
 
 Fettle is an open-source developer operating system for building and operating Bittensor software. Its shared core is a versioned project manifest, a provenance-aware Intelligence Graph, an allowlisted runner protocol, typed traces and portable evidence. The CLI and Studio are views over those same contracts.
 
-The repository has shared contracts, a local project/editor slice, and real localnet feasibility evidence. The current pinned fast localnet has a created subnet, separate miner and validator identities, local stake and a validator permit; it has no registered axons. Its submitted timelocked weight commit has no pending or applied readback. Native service publication/call and a signed HTTP evaluation were verified on earlier disposable localnet genesis states and are labeled separately; neither is claimed as current-chain state. The rest of the product, public deployment, independent reproduction and developer feedback remain open. See [PROGRESS.md](PROGRESS.md), [EVIDENCE.md](EVIDENCE.md) and [BLOCKERS.md](BLOCKERS.md) for exact status.
+The repository has shared contracts, a local project/editor slice, deterministic CPU starters and real localnet feasibility evidence. The fast-block genesis has a real signed process round but no applied weight readback or registered axon. A separate slow-block genesis has an active subnet and registered/staked CPU participants; its weight attempt was rejected because the validator permit is not yet set. Native service publication/call was verified on an earlier disposable localnet genesis. These chain states are labeled separately. Public deployment, independent reproduction and developer feedback remain open. See [PROGRESS.md](PROGRESS.md), [EVIDENCE.md](EVIDENCE.md) and [BLOCKERS.md](BLOCKERS.md) for exact status.
 
 ## Start
 
@@ -37,6 +37,17 @@ fettle project export ../my-subnet --output ../my-subnet.zip
 
 Edits to existing files need the current `sha256:` value from `fettle file read` (`--if-match`); new files need `--create`. This prevents Fettle from silently overwriting a change made by another process. `fettle project import SOURCE --destination DEST` copies a local source tree for review, lists license/dependency manifest paths, and does not run it. Imports and exports omit known environment, wallet, key, VCS, runtime and dependency directories/files; they are bounded, but this is not a formal secret scanner.
 
+Fettle includes three deterministic CPU starters with runnable local HTTP processes and their own tests:
+
+```bash
+fettle starter list
+fettle starter evaluate classify --input '{"text":"validator outage"}' --json
+pip install -e '.[bittensor]'
+fettle starter serve transform --help
+```
+
+The starters transform text, rank supplied documents by lexical overlap, or apply transparent classification rules. `starter serve` binds only to loopback, requires an explicit `btauth/1` caller allowlist, and reports that it is not chain-published; it does not spend Gamma or perform chain operations.
+
 Project tests run only after explicit consent and only inside Linux bubblewrap with the network namespace disabled, host environment cleared, a filtered read-only source snapshot, quota-limited scratch space, resource limits and bounded output:
 
 ```bash
@@ -55,13 +66,15 @@ scripts/localnet.sh status
 scripts/localnet.sh stop
 ```
 
-The default uses official slow blocks. Fast blocks are an explicit disposable-chain option: `FETTLE_LOCALNET_FAST_BLOCKS=true scripts/localnet.sh start`. Reset requires the script's interactive confirmation.
+The default uses official slow blocks and the named `fettle-slowlocalnet-data` Docker volume. The launcher verifies the pinned image, block mode and selected volume before reusing a managed container. Set `FETTLE_LOCALNET_VOLUME` to choose another named local volume. Fast blocks are an explicit disposable-chain option; changing the mode requires a confirmed reset and a separate volume. The reset prompt removes only the selected Fettle container and volume.
 
 ## Development
 
 ```bash
 pip install -e '.[test]'
 python -m unittest discover -s tests -v
+pip install -e '.[bittensor]'
+python scripts/check-starters.py
 ```
 
 Network operations are network-scoped and evidence distinguishes observed, reproduced, fixture and simulated data. See [docs/architecture/first-milestone.md](docs/architecture/first-milestone.md) for current contract boundaries.

@@ -1,0 +1,25 @@
+{
+  "op": "transfer",
+  "summary": "transfer τ0.200000000 to 5ERaxMKVjpHq5GL1kESHdZuCQodhKz2zcjyPfQbKWQFKesEA",
+  "signer": "coldkey",
+  "signer_address": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+  "args": {
+    "dest_ss58": "5ERaxMKVjpHq5GL1kESHdZuCQodhKz2zcjyPfQbKWQFKesEA",
+    "amount_tao": "0.2",
+    "keep_alive": true,
+    "hashed_descriptor": null
+  },
+  "fee_tao": 0.000101874,
+  "shielded": false,
+  "spend_tao": 0.2,
+  "spend_unbounded": false,
+  "effects": [
+    "transfer τ0.200000000 to 5ERaxMKVjpHq5GL1kESHdZuCQodhKz2zcjyPfQbKWQFKesEA"
+  ],
+  "warnings": [],
+  "violations": [],
+  "ok": true,
+  "preview": {},
+  "docs_url": "https://www.bittensor.com/docs/tx/transfer",
+  "command": "btcli --network ws://127.0.0.1:9944 --wallet-path .runtime/wallets --wallet localnet-alice --wallet-hotkey owner --yes --no-mev-shield wallet transfer --dest local-validator --amount 0.2"
+}
