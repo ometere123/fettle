@@ -51,7 +51,8 @@ The snapshot uses the existing project file filtering: known wallet, secret,
 environment, runtime, dependency and VCS paths are omitted. This is not a secret
 content scanner. Source and checksums are readable, so review a capture before
 sharing. The evidence bundle verifies checksums but has no signature or independent
-attestation. Recorded network identity is context only; no local or public chain
+attestation. Its check is not a required release check and the bundle explicitly
+does not establish release qualification. Recorded network identity is context only; no local or public chain
 operation is executed or reproduced by this slice. Chain state, dependency
 reconstruction, repeated samples, recorded HTTP/chain input replay, and execution through
 the persistent runner or Studio remain to be implemented.

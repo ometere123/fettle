@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+import json
 from pathlib import Path
 from unittest.mock import patch
 
@@ -22,6 +23,10 @@ class LocalExperimentTests(unittest.TestCase):
             (root / ".env").write_text("SECRET=example-should-not-be-copied")
             first = capture(root, base / "capture", allow_project_code=True, timeout_seconds=20)
             self.assertEqual(first["result"]["status"], "passed")
+            evidence_manifest = json.loads((base / "capture/evidence/manifest.json").read_text())
+            self.assertFalse(evidence_manifest["release_qualification"])
+            checks = json.loads((base / "capture/evidence/checks.json").read_text())
+            self.assertFalse(checks[0]["required"])
             self.assertFalse((base / "capture/project/.env").exists())
             view = replay(base / "capture")
             self.assertFalse(view["execution_performed"])

@@ -104,8 +104,9 @@ def _record(target: Path, *, index: dict[str, str], result: TestRunResult,
            "observation": "author-observed", "limitations": LIMITATIONS}
     status = CheckStatus.PASSED if result.status == "passed" else CheckStatus.FAILED
     export_bundle(target / "evidence", {"schema": SCHEMA, "experiment_id": run["experiment_id"],
-        "project_id": manifest.project_id, "network": manifest.network.to_dict(), "snapshot_digest": source_digest},
-        [Check("local_unittest", status, True, "sandboxed-python-unittest-v1", ("artifacts/run.json",))],
+        "project_id": manifest.project_id, "network": manifest.network.to_dict(), "snapshot_digest": source_digest,
+        "release_qualification": False},
+        [Check("local_unittest", status, False, "sandboxed-python-unittest-v1", ("artifacts/run.json",))],
         evidence_artifacts={"artifacts/run.json": canonical_json(run) + b"\n",
                             "artifacts/snapshot-index.json": canonical_json(index) + b"\n"})
     run["evidence_digest"] = sha256_digest(canonical_json(run))
