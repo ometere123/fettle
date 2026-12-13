@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "project_revision": "4070f050710d4c92575d6104c8ea6e8e0fbc00d5",
+  "verified_on": "2026-12-13",
+  "wheel": "fettle_devos-0.1.0.dev0-py3-none-any.whl",
+  "wheel_sha256": "1dccf1e64d84ab0838b984959ad373a4bea6d1eb3e35d006b9546d9a5d8d1c07",
+  "build": "pip wheel --no-deps with isolated build dependencies",
+  "install": "pip install --no-deps into a separate target directory",
+  "runtime": "Python 3.12.14 with site packages disabled",
+  "bittensor_sdk_installed": false,
+  "verified": {
+    "cli_version": "fettle 0.1.0.dev0",
+    "three_cpu_starters_listed": true,
+    "exact_json_evaluation_score": "1",
+    "offline_weight_plan_sum": "1.000000000000000000",
+    "local_network_command_help": true,
+    "chain_plan_command_help": true
+  },
+  "optional_sdk_failure_closed": {
+    "command": "fettle network bind-local --project /workspace --endpoint ws://127.0.0.1:9944 --json",
+    "exit_code": 3,
+    "install_hint_returned": true,
+    "chain_write": false,
+    "root_manifest_modified": false
+  },
+  "limit": "Network binding was intentionally not completed from this no-SDK environment; live SDK and chain behavior is recorded separately in E020/E022."
+}
