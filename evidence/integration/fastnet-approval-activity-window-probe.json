@@ -1,0 +1,178 @@
+{
+  "endpoint": "ws://127.0.0.1:59944",
+  "error": "Fettle refused the now-inactive miner UID during re-planning; no weight transaction was submitted.",
+  "error_type": "ContractError",
+  "genesis_hash": "0x1a70db37ff11e2bfb890a3a3d2ca2cc4d64713fed13a59887cc36958920f2716",
+  "limitations": [
+    "Disposable fast localnet only; not public network or commit-reveal.",
+    "The fastnet activity cutoff is 138 blocks; the target became inactive between approval preview and confirmation. Fettle rejected before signing.",
+    "The dev sudo receipt is recorded, but this run did not independently retain nested sudo event; storage readback confirmed the setting."
+  ],
+  "stages": [
+    {
+      "finalized_block": 27,
+      "receipt": {
+        "block_hash": "0xc2ea1f82ed427fcc6293c40f3825274c1ae2a3902e8478703362003d0f8194a2",
+        "extrinsic_id": "24-0002",
+        "fee_tao": 0.0,
+        "message": "Success",
+        "success": true
+      },
+      "stage": "freeze-window-readback",
+      "value": 1
+    },
+    {
+      "receipt": {
+        "block_hash": "0x6d0946901024a42a574bd0069a20de14ac2abb7f719c09660e57f99c0311f89c",
+        "data": {
+          "netuid": 2,
+          "registered_at_block": 33,
+          "registration_mode": "immediate",
+          "registration_price_rao": 1000000000000
+        },
+        "extrinsic_id": "33-0002",
+        "fee_tao": 0.001731779,
+        "message": "Subnet 2 registered.",
+        "success": true
+      },
+      "stage": "register-subnet"
+    },
+    {
+      "receipt": {
+        "block_hash": "0x1a3c2ab30b5a264592863960a516fc2424c6d634362085dcaaa650c704e2f479",
+        "extrinsic_id": "40-0002",
+        "fee_tao": 0.000125572,
+        "message": "Success",
+        "success": true
+      },
+      "stage": "disable-commit-reveal"
+    },
+    {
+      "receipt": {
+        "block_hash": "0xd537efae7f4aa02a79ca471ccfe8f2eea00a1a94a628a04995f2419fadde055c",
+        "extrinsic_id": "48-0002",
+        "fee_tao": 6.1322e-05,
+        "message": "Success",
+        "success": true
+      },
+      "stage": "enable-pow"
+    },
+    {
+      "receipt": {
+        "block_hash": "0x7f948bd82ad3d04d1b15e50edc9c7352a06f04782e734f7d26e9e41d1e3b916a",
+        "extrinsic_id": "56-0002",
+        "fee_tao": 0.000172344,
+        "message": "Success",
+        "success": true
+      },
+      "stage": "activate"
+    },
+    {
+      "coldkey": "5Cibp7tckRmiBba3fz73T2S7SJWzFGhAYKenKWJn3nBcQUaj",
+      "hotkey": "5FCrZW2sNTNCXnt21ZfMSzQ8YNRT1HUihE5qw2kzURzJnT1X",
+      "receipt": {
+        "block_hash": "0x7f57cf5a96c96b1c7cca550808efe970fac211ecc67f74bcd2ee470882a9407d",
+        "extrinsic_id": "179-0002",
+        "fee_tao": 0.0,
+        "message": "Success",
+        "success": true
+      },
+      "stage": "miner-registered"
+    },
+    {
+      "coldkey": "5GeCsz8fcFmpyhJHUF3niEv9kAhu5qAxy39NwCuH1pAo4Mgf",
+      "hotkey": "5E4VhDvnhzCduC4ML7R8bicGWJgtSsQQiyb6tQwWjVeXEwvN",
+      "receipt": {
+        "block_hash": "0xa4183d28c6e0294e6974ecd36879eae65b866284f9c69e9cf682eb182cc52b5a",
+        "extrinsic_id": "194-0002",
+        "fee_tao": 0.0,
+        "message": "Success",
+        "success": true
+      },
+      "stage": "validator-registered"
+    },
+    {
+      "amount_tao": "1",
+      "receipt": {
+        "block_hash": "0x9135db5948165bed2a144782a51fa66e228af1ae43aa7cbe892b3c2fa82f7903",
+        "extrinsic_id": "199-0002",
+        "fee_tao": 0.000869285,
+        "message": "Success",
+        "success": true
+      },
+      "stage": "validator-stake"
+    },
+    {
+      "blocks_since_update": 101,
+      "finalized_block": 295,
+      "miner_active": true,
+      "miner_uid": 1,
+      "rate_limit": 100,
+      "stage": "eligibility",
+      "validator_permit": true,
+      "validator_uid": 2
+    },
+    {
+      "preview": {
+        "approval_digest": "sha256:e10e815a44fcc64b77fb48361cbd25ebff88d39cd55520f1418ac08014b99a1e",
+        "approval_expires_at_epoch": 1797199725,
+        "approval_required": true,
+        "chain_parameters_digest": "sha256:b5fb2e11a9d9fdddfcf919cf8c2fedff72437acbf7117719afff8b01c233c944",
+        "chain_plan_block": 295,
+        "chain_plan_hash": "0xea67614d538b4bb6c6c640b91c23212194c11d740265f1e8e58c941da787e80e",
+        "chain_write": false,
+        "dispatch": "not-submitted",
+        "endpoint": "ws://127.0.0.1:59944",
+        "gamma_used": false,
+        "genesis_hash": "0x1a70db37ff11e2bfb890a3a3d2ca2cc4d64713fed13a59887cc36958920f2716",
+        "netuid": 2,
+        "network_scope": "local",
+        "private_key_accessed": false,
+        "project_manifest_digest": "sha256:a395b333eecbdda572ede763b2c4c275274a4a5f07b35bd1838b3fefd658748f",
+        "sdk_plan": {
+          "args": {
+            "for_hotkey": null,
+            "mechid": 0,
+            "netuid": 2,
+            "raw_u16": false,
+            "uids": [
+              1
+            ],
+            "version_key": 0,
+            "weights": [
+              1.0
+            ]
+          },
+          "docs_url": "https://www.bittensor.com/docs/tx/set-weights",
+          "effects": [
+            "set weights on netuid 2 for 1 uids",
+            "submission path: direct plaintext set"
+          ],
+          "fee_tao": 0.0,
+          "ok": true,
+          "op": "set_weights",
+          "preview": {},
+          "shielded": false,
+          "signer": "hotkey",
+          "signer_address": "5E4VhDvnhzCduC4ML7R8bicGWJgtSsQQiyb6tQwWjVeXEwvN",
+          "spend_tao": null,
+          "spend_unbounded": false,
+          "summary": "set weights on netuid 2 for 1 uids",
+          "violations": [],
+          "warnings": []
+        },
+        "status": "approval-required",
+        "wallet_accessed": true,
+        "weights": [
+          {
+            "score": "1",
+            "uid": 1,
+            "weight": "1.000000000000000000"
+          }
+        ]
+      },
+      "stage": "weight-review"
+    }
+  ],
+  "status": "failed"
+}
