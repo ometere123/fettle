@@ -1,0 +1,124 @@
+{
+  "dispatch": {
+    "approved_with_exact_digest": true,
+    "fee_tao": 0.0,
+    "gamma_used": false,
+    "private_key_accessed_after_approval": true,
+    "receipt": {
+      "block_hash": "0x85a87604a8b4f84d87d7faeb1649a556654791920f6ab9f1cc574c37d9d53229",
+      "extrinsic_id": "504-0002",
+      "fee_tao": 0.0,
+      "message": "Success",
+      "success": true
+    },
+    "status": "verified-localnet"
+  },
+  "endpoint": "ws://127.0.0.1:9944",
+  "finality": {
+    "commit_reveal_weights_enabled": false,
+    "finalized_block_at_verification": 505,
+    "finalized_block_hash": "0x72abbce75a8acb860f3d24e4c6635d987bd95a04e94bba528c1a6c844ad7ec67",
+    "pending_commits_at_receipt_block": {},
+    "pending_commits_at_verification_block": {},
+    "receipt_block": 504,
+    "receipt_block_finalized_at_read": true,
+    "receipt_block_hash": "0x85a87604a8b4f84d87d7faeb1649a556654791920f6ab9f1cc574c37d9d53229",
+    "signer_uid": 2,
+    "validator_permit": true,
+    "weights_at_receipt_block": {
+      "0": {
+        "1": 1.0
+      },
+      "2": {
+        "0": 1.0
+      }
+    },
+    "weights_at_verification_block": {
+      "0": {
+        "1": 1.0
+      },
+      "2": {
+        "0": 1.0
+      }
+    }
+  },
+  "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+  "limitations": [
+    "Disposable localnet signer only; no public network, owner key, Gamma or user-funded TAO was used.",
+    "This local subnet uses direct weights because commit-reveal is disabled; commit/reveal remains unsupported.",
+    "No hosted chain lifecycle or independent external reproduction is claimed."
+  ],
+  "netuid": 2,
+  "network_scope": "local",
+  "observed_at_utc": "2026-12-13T03:40:11.815576+00:00",
+  "project_id": "local_weight_approval_review",
+  "project_manifest_digest": "sha256:4b9d0db044636c30b88f8a292d792ab62f086789eb9e67a30a20a5df21d5d1ae",
+  "review": {
+    "approval_digest": "sha256:8dc3b5304a5f851a7a9f99d94ec19513a152cd071fbc90c2c515d76f8880eaf0",
+    "approval_expires_at_epoch": 1797133421,
+    "approval_expires_at_utc": "2026-12-13T03:43:41+00:00",
+    "chain_parameters_digest": "sha256:a2d3e4881d9f7e12e4916a69a28c6a241f0571727f67c799265067404ba34503",
+    "chain_plan_block": 501,
+    "chain_plan_hash": "0x9e416a8cba3b1fd029f264af7b2ad1a843e40244ab6f03a42665f9d4e50eeb71",
+    "chain_write_before_approval": false,
+    "fee_tao": 0.0,
+    "private_key_accessed_before_approval": false,
+    "sdk_plan": {
+      "args": {
+        "for_hotkey": null,
+        "mechid": 0,
+        "netuid": 2,
+        "raw_u16": false,
+        "uids": [
+          0
+        ],
+        "version_key": 0,
+        "weights": [
+          1.0
+        ]
+      },
+      "docs_url": "https://www.bittensor.com/docs/tx/set-weights",
+      "effects": [
+        "set weights on netuid 2 for 1 uids",
+        "submission path: direct plaintext set"
+      ],
+      "fee_tao": 0.0,
+      "ok": true,
+      "op": "set_weights",
+      "preview": {},
+      "shielded": false,
+      "signer": "hotkey",
+      "signer_address": "5GrqHgaTzjpQZiqW8L699wEwseWtz4HopWQQNA4dm8eSGA2e",
+      "spend_tao": null,
+      "spend_unbounded": false,
+      "summary": "set weights on netuid 2 for 1 uids",
+      "violations": [],
+      "warnings": []
+    },
+    "signer_hotkey": "5GrqHgaTzjpQZiqW8L699wEwseWtz4HopWQQNA4dm8eSGA2e",
+    "violations": [],
+    "warnings": [],
+    "weights": [
+      {
+        "score": "1",
+        "uid": 0,
+        "weight": "1.000000000000000000"
+      }
+    ]
+  },
+  "safety_checks": {
+    "changed_digest_attempt": {
+      "chain_write": false,
+      "digest_used": "sha256:0dc3b5304a5f851a7a9f99d94ec19513a152cd071fbc90c2c515d76f8880eaf0",
+      "private_key_accessed": false,
+      "status": "approval-mismatch"
+    },
+    "expired_token_attempt": {
+      "exit_code": 2,
+      "message": "Weight operation rejected: weight approval has expired; request a fresh review",
+      "result": "rejected before project and wallet access"
+    }
+  },
+  "schema": "fettle-local-weight-approval-evidence-v1",
+  "sdk": "bittensor==11.3.11"
+}

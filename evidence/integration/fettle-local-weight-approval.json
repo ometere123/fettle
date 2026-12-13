@@ -1,0 +1,109 @@
+{
+  "dispatch": {
+    "approved_with_exact_digest": true,
+    "fee_tao": 0.0,
+    "gamma_used": false,
+    "private_key_accessed_after_approval": true,
+    "receipt": {
+      "block_hash": "0x0609726146b84833b3a802ba8ca73e80298adec94b6f615af01415d90633a413",
+      "extrinsic_id": "464-0002",
+      "fee_tao": 0.0,
+      "message": "Success",
+      "success": true
+    },
+    "status": "verified-localnet"
+  },
+  "endpoint": "ws://127.0.0.1:9944",
+  "finality": {
+    "commit_reveal_weights_enabled": false,
+    "finalized_block_at_verification": 470,
+    "finalized_block_hash": "0xa488b7ef6c9c0691c7b33cefc15bf75585351942cd67d41c31b27908c4616100",
+    "pending_commits_at_receipt_block": {},
+    "pending_commits_at_verification_block": {},
+    "receipt_block": 464,
+    "receipt_block_finalized_at_read": true,
+    "receipt_block_hash": "0x0609726146b84833b3a802ba8ca73e80298adec94b6f615af01415d90633a413",
+    "signer_uid": 0,
+    "validator_permit": true,
+    "weights_at_receipt_block": {
+      "0": {
+        "1": 1.0
+      },
+      "2": {
+        "1": 1.0
+      }
+    },
+    "weights_at_verification_block": {
+      "0": {
+        "1": 1.0
+      },
+      "2": {
+        "1": 1.0
+      }
+    }
+  },
+  "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+  "limitations": [
+    "Disposable localnet signer only; no public network, owner key, Gamma, or user-funded TAO was used.",
+    "This local subnet uses direct weights because commit-reveal is disabled; this does not verify commit-reveal.",
+    "No hosted CI chain mutation or independent external reproduction is claimed."
+  ],
+  "netuid": 2,
+  "network_scope": "local",
+  "observed_at_utc": "2026-12-13T03:30:42.712908+00:00",
+  "project_id": "local_weight_approval_review",
+  "project_manifest_digest": "sha256:4b9d0db044636c30b88f8a292d792ab62f086789eb9e67a30a20a5df21d5d1ae",
+  "review": {
+    "approval_digest": "sha256:7fc706fc92f4678ae292b22b60f228142994a5a72b11c9c379e031f88f89db19",
+    "chain_parameters_digest": "sha256:a2d3e4881d9f7e12e4916a69a28c6a241f0571727f67c799265067404ba34503",
+    "chain_plan_block": 461,
+    "chain_plan_hash": "0x8dc4e1dfb0393fed39b67957c87771409bf8d78ff8e5a59abe68eea4a2cb9813",
+    "chain_write_before_approval": false,
+    "fee_tao": 0.0,
+    "private_key_accessed_before_approval": false,
+    "sdk_plan": {
+      "args": {
+        "for_hotkey": null,
+        "mechid": 0,
+        "netuid": 2,
+        "raw_u16": false,
+        "uids": [
+          1
+        ],
+        "version_key": 0,
+        "weights": [
+          1.0
+        ]
+      },
+      "docs_url": "https://www.bittensor.com/docs/tx/set-weights",
+      "effects": [
+        "set weights on netuid 2 for 1 uids",
+        "submission path: direct plaintext set"
+      ],
+      "fee_tao": 0.0,
+      "ok": true,
+      "op": "set_weights",
+      "preview": {},
+      "shielded": false,
+      "signer": "hotkey",
+      "signer_address": "5CSDzHRUKqMc4NDVGtTnvrR42ishFoEqRqh6pmVJ2nRZmYkj",
+      "spend_tao": null,
+      "spend_unbounded": false,
+      "summary": "set weights on netuid 2 for 1 uids",
+      "violations": [],
+      "warnings": []
+    },
+    "signer_hotkey": "5CSDzHRUKqMc4NDVGtTnvrR42ishFoEqRqh6pmVJ2nRZmYkj",
+    "violations": [],
+    "warnings": [],
+    "weights": [
+      {
+        "score": "1",
+        "uid": 1,
+        "weight": "1.000000000000000000"
+      }
+    ]
+  },
+  "schema": "fettle-local-weight-approval-evidence-v1",
+  "sdk": "bittensor==11.3.11"
+}
