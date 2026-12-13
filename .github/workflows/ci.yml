@@ -33,6 +33,8 @@ jobs:
           fettle starter list --json
           fettle evaluate compare --input '{"expected":{"result":"ok"},"actual":{"result":"ok"}}' --json
           fettle weights plan --input '{"scores":{"0":"1"},"max_weight":"1"}' --json
+          fettle network bind-local --help
+          fettle weights chain-plan --help
 
   starter-signed-http:
     runs-on: ubuntu-latest

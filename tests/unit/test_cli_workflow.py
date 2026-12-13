@@ -41,6 +41,18 @@ class CliWorkflowTests(unittest.TestCase):
         self.assertEqual(invalid.returncode, 2)
         self.assertIn("only scores and max_weight", invalid.stderr)
 
+    def test_chain_weight_plan_requires_a_bound_project_identity(self) -> None:
+        with tempfile.TemporaryDirectory() as parent:
+            root = Path(parent) / "unbound"
+            created = self.call("init", str(root), "--name", "Unbound", "--id", "unbound_local")
+            self.assertEqual(created.returncode, 0, created.stderr)
+            result = self.call(
+                "weights", "chain-plan", "--project", str(root), "--netuid", "2",
+                "--input", '{"scores":{"1":"1"}}',
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("bind this local project", result.stderr)
+
     def test_cli_project_editor_draft_and_portable_export(self) -> None:
         with tempfile.TemporaryDirectory() as parent:
             root = Path(parent) / "real-project"

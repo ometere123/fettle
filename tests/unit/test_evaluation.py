@@ -5,9 +5,29 @@ from decimal import Decimal
 
 from fettle.core.contracts import ContractError
 from fettle.evaluation import evaluate_exact_json, parse_json, plan_bounded_weights
+from fettle.network import _max_weight_fraction, validate_local_endpoint
 
 
 class EvaluationTests(unittest.TestCase):
+    def test_local_network_reads_accept_only_loopback_websocket_endpoints(self) -> None:
+        self.assertEqual(validate_local_endpoint("ws://127.0.0.1:9944"), "ws://127.0.0.1:9944")
+        self.assertEqual(validate_local_endpoint("wss://[::1]:9944"), "wss://[::1]:9944")
+        for endpoint in (
+            "https://127.0.0.1:9944",
+            "ws://example.com:9944",
+            "ws://127.0.0.1:9944/path",
+            "ws://user:pass@127.0.0.1:9944",
+        ):
+            with self.subTest(endpoint=endpoint), self.assertRaises(ContractError):
+                validate_local_endpoint(endpoint)
+
+    def test_chain_weight_limit_is_converted_conservatively(self) -> None:
+        cap = _max_weight_fraction(32767)
+        self.assertLessEqual(cap, Decimal(32767) / Decimal(65535))
+        self.assertEqual(_max_weight_fraction(65535), Decimal("1.000000000000000000"))
+        with self.assertRaises(ContractError):
+            _max_weight_fraction(0)
+
     def test_exact_json_match_is_order_independent_and_numeric(self) -> None:
         expected = {"outer": [True, Decimal("1.0")], "value": "ok"}
         actual = {"value": "ok", "outer": [True, 1]}

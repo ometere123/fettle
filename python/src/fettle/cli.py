@@ -16,6 +16,7 @@ from pathlib import Path
 from fettle import __version__
 from fettle.core.contracts import ContractError, ProjectManifest, open_project_file
 from fettle.evaluation import evaluate_exact_json, parse_json, plan_bounded_weights
+from fettle.network import bind_local_project, plan_local_weights
 from fettle.sandbox import run_project_tests
 from fettle.workspace import (
     discover_projects,
@@ -227,11 +228,22 @@ def main(argv: list[str] | None = None) -> int:
     evaluation_compare = evaluation_actions.add_parser("compare", help="compare expected and actual JSON values")
     evaluation_compare.add_argument("--input", required=True, help="JSON object with expected and actual values, or '-' for stdin")
     evaluation_compare.add_argument("--json", action="store_true")
+    network = sub.add_parser("network", help="bind a local project to a verified loopback chain")
+    network_actions = network.add_subparsers(dest="network_action", required=True)
+    network_bind = network_actions.add_parser("bind-local", help="read the local Subtensor genesis and bind the project manifest")
+    network_bind.add_argument("--project", default=None)
+    network_bind.add_argument("--endpoint", required=True, help="loopback ws:// or wss:// Subtensor endpoint")
+    network_bind.add_argument("--json", action="store_true")
     weights = sub.add_parser("weights", help="create an unsigned, bounded weight plan")
     weight_actions = weights.add_subparsers(dest="weight_action", required=True)
     weight_plan = weight_actions.add_parser("plan", help="normalize evaluation scores without submitting to a chain")
     weight_plan.add_argument("--input", required=True, help="JSON object with scores and max_weight, or '-' for stdin")
     weight_plan.add_argument("--json", action="store_true")
+    weight_chain_plan = weight_actions.add_parser("chain-plan", help="read local subnet limits and build an unsigned plan")
+    weight_chain_plan.add_argument("--project", default=None)
+    weight_chain_plan.add_argument("--netuid", type=int, required=True)
+    weight_chain_plan.add_argument("--input", required=True, help="JSON object containing scores, or '-' for stdin")
+    weight_chain_plan.add_argument("--json", action="store_true")
     starter = sub.add_parser("starter", help="inspect, evaluate or serve a deterministic CPU starter")
     starter_actions = starter.add_subparsers(dest="starter_action", required=True)
     starter_list = starter_actions.add_parser("list", help="list the CPU starters")
@@ -460,13 +472,30 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Expected digest: {result['expected_digest']}")
             print(f"Actual digest:   {result['actual_digest']}")
         return 0
+    if args.command == "network":
+        try:
+            result = bind_local_project(_project_root(args.project), args.endpoint)
+        except (OSError, ContractError) as exc:
+            print(f"Local network binding failed: {exc}", file=sys.stderr)
+            return 3
+        if args.json:
+            _print_json(result)
+        else:
+            print(f"Bound {result['project_id']} to local chain {result['genesis_hash']} at finalized block {result['finalized_block']}")
+            print(f"Manifest updated: {'yes' if result['manifest_updated'] else 'already bound'}; chain operation: none.")
+        return 0
     if args.command == "weights":
         try:
             raw = sys.stdin.buffer.read(65_537) if args.input == "-" else args.input
             payload = parse_json(raw)
-            if not isinstance(payload, dict) or set(payload) != {"scores", "max_weight"}:
-                raise ContractError("weight input must contain only scores and max_weight fields")
-            result = plan_bounded_weights(payload["scores"], max_weight=payload["max_weight"])
+            if args.weight_action == "plan":
+                if not isinstance(payload, dict) or set(payload) != {"scores", "max_weight"}:
+                    raise ContractError("weight input must contain only scores and max_weight fields")
+                result = plan_bounded_weights(payload["scores"], max_weight=payload["max_weight"])
+            else:
+                if not isinstance(payload, dict) or set(payload) != {"scores"}:
+                    raise ContractError("chain-plan input must contain only a scores field")
+                result = plan_local_weights(_project_root(args.project), args.netuid, payload["scores"])
         except (OSError, ContractError) as exc:
             print(f"Weight plan rejected: {exc}", file=sys.stderr)
             return 2

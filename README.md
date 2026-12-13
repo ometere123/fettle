@@ -65,6 +65,16 @@ fettle weights plan --input '{"scores":{"0":"1","1":"0.5","2":"0.5"},"max_weight
 
 This current metric is exact JSON match (score 0 or 1); it is a reproducible baseline, not a semantic or model-quality score. The plan labels its network as unselected and its dispatch as not submitted.
 
+For a local chain, bind a local project to the actual loopback Subtensor genesis. This reads the chain and updates only that project's manifest; it does not sign or submit an extrinsic. After binding, `chain-plan` reads the active subnet's weight limit and eligible UIDs at one finalized snapshot, then produces another unsigned plan:
+
+```bash
+pip install -e '.[bittensor]'
+fettle network bind-local --project ../my-subnet --endpoint ws://127.0.0.1:9944 --json
+fettle weights chain-plan --project ../my-subnet --netuid 2 --input '{"scores":{"1":"1"}}' --json
+```
+
+Local binding rejects non-loopback endpoints, non-local projects and a changed genesis. The chain plan records its finalized block/hash, parameter digest and project manifest digest. It does not access a wallet, spend Gamma or submit weights. Testnet and mainnet chain-plan reads are not enabled by this command yet.
+
 The deterministic project and evidence contracts do not require an AI provider, API key or wallet. Chain execution requires Docker and the pinned official localnet image. The runner protocol blocks unattended mainnet writes; Fettle does not yet expose a chain mutation command.
 
 To manage the pinned, loopback-only Subtensor localnet:
