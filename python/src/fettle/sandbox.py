@@ -21,6 +21,7 @@ MAX_OUTPUT_BYTES = 256 * 1024
 MAX_TEST_SECONDS = 300
 MAX_SNAPSHOT_BYTES = 100 * 1024 * 1024
 MAX_SNAPSHOT_FILES = 5000
+MAX_TEST_PROCESSES = 128
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,18 +50,73 @@ class TestRunResult:
         }
 
 
-def _resource_limits() -> None:
+def _current_uid_task_count() -> int:
+    """Count host tasks charged to this UID before applying an NPROC limit."""
+    real_uid = os.getuid()
+    tasks = 0
+    try:
+        entries = os.scandir("/proc")
+    except OSError:
+        return 0
+    with entries:
+        for entry in entries:
+            if not entry.name.isdecimal():
+                continue
+            try:
+                uid: int | None = None
+                thread_count = 1
+                with open(os.path.join(entry.path, "status"), encoding="ascii") as status:
+                    for line in status:
+                        if line.startswith("Uid:"):
+                            uid = int(line.split()[1])
+                        elif line.startswith("Threads:"):
+                            thread_count = int(line.split()[1])
+                        if uid is not None and thread_count != 1:
+                            break
+                if uid == real_uid:
+                    tasks += thread_count
+            except (OSError, ValueError, IndexError):
+                continue
+    return tasks
+
+
+def _process_limit_ceiling(task_count: int, hard_limit: int) -> int:
+    """Allow a bounded worker process tree above the shared host baseline."""
+    requested = max(MAX_TEST_PROCESSES, task_count + MAX_TEST_PROCESSES)
+    if hard_limit == -1:
+        return requested
+    return min(requested, hard_limit)
+
+
+def _process_limit_for_current_environment() -> int:
+    import resource
+
+    _, hard_limit = resource.getrlimit(resource.RLIMIT_NPROC)
+    inherited_cap = os.environ.get("FETTLE_SANDBOX_NPROC_LIMIT")
+    if inherited_cap is not None:
+        try:
+            requested = int(inherited_cap)
+        except ValueError:
+            requested = MAX_TEST_PROCESSES
+    else:
+        requested = _process_limit_ceiling(_current_uid_task_count(), hard_limit)
+    if hard_limit == -1:
+        return max(MAX_TEST_PROCESSES, requested)
+    return max(1, min(requested, hard_limit))
+
+
+def _resource_limits(process_limit: int) -> None:
     import resource
 
     resource.setrlimit(resource.RLIMIT_CPU, (MAX_TEST_SECONDS, MAX_TEST_SECONDS + 1))
     resource.setrlimit(resource.RLIMIT_FSIZE, (MAX_OUTPUT_BYTES * 4, MAX_OUTPUT_BYTES * 4))
     resource.setrlimit(resource.RLIMIT_NOFILE, (128, 128))
-    resource.setrlimit(resource.RLIMIT_NPROC, (128, 128))
+    resource.setrlimit(resource.RLIMIT_NPROC, (process_limit, process_limit))
     resource.setrlimit(resource.RLIMIT_AS, (2 * 1024**3, 2 * 1024**3))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
 
-def _sandbox_command(root: Path) -> tuple[list[str], str]:
+def _sandbox_command(root: Path, *, process_limit: int) -> tuple[list[str], str]:
     bwrap = shutil.which("bwrap")
     if os.name != "posix" or sys.platform != "linux" or bwrap is None:
         raise ContractError("project tests are blocked: Linux bubblewrap is required; no unsandboxed fallback is available")
@@ -94,6 +150,7 @@ def _sandbox_command(root: Path) -> tuple[list[str], str]:
         "--setenv", "PATH", "/usr/local/bin:/usr/bin:/bin",
         "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
         "--setenv", "PYTHONUNBUFFERED", "1",
+        "--setenv", "FETTLE_SANDBOX_NPROC_LIMIT", str(process_limit),
     ))
     resolved_python = Path(sys.executable).resolve(strict=True)
     resolved_base_prefix = Path(sys.base_prefix).resolve(strict=True)
@@ -163,7 +220,8 @@ def run_project_tests(root: Path, *, timeout_seconds: int = 120, allow_project_c
         if not any(path.startswith("tests/") and path.endswith(".py") for path in file_digests):
             raise ContractError("project has no Python tests to run")
         snapshot_digest = sha256_digest(canonical_json(file_digests))
-        command, sandbox = _sandbox_command(snapshot_root)
+        process_limit = _process_limit_for_current_environment()
+        command, sandbox = _sandbox_command(snapshot_root, process_limit=process_limit)
         probe = command[:]
         probe[-len((sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v")):] = ["/usr/bin/true"]
         preflight = subprocess.run(probe, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=5, check=False)
@@ -178,7 +236,7 @@ def run_project_tests(root: Path, *, timeout_seconds: int = 120, allow_project_c
                 stdout=output,
                 stderr=subprocess.STDOUT,
                 start_new_session=True,
-                preexec_fn=_resource_limits,
+                preexec_fn=lambda: _resource_limits(process_limit),
                 close_fds=True,
             )
             status = "passed"

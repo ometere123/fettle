@@ -75,3 +75,11 @@
 **Reason:** The fast localnet's 10-block admin freeze window prevented parameter changes and its weight reveal was not applied. Preserving that state while opening a separate slow-block path retains the failure evidence and protects the alternate chain volume.
 
 **Trade-off:** Switching a managed container's runtime mode requires explicit confirmation and a selected volume; concurrent block modes require separate container/port configuration.
+
+## D011 — Bound sandbox processes relative to the shared host UID
+
+**Decision:** Count the host UID's current tasks before launching a bounded test worker, then set its `RLIMIT_NPROC` to that baseline plus a fixed 128-task worker allowance. Pass that same cap into the isolated test environment so nested Fettle runner checks do not lower it based on the PID namespace's incomplete `/proc` view.
+
+**Reason:** The Cloud workspace runs multiple services under a shared UID. A fixed 128-process RLIMIT was below the existing per-UID task count and caused bubblewrap's PID namespace to fail with `EAGAIN`, despite the worker itself needing only bounded subprocess capacity.
+
+**Trade-off:** This is a per-UID ceiling, not a cgroup quota; the worker is allowed up to 128 additional tasks beyond the measured baseline. The worker still has a wall timeout, CPU/address-space/file limits, bounded output and isolated PID/network namespaces.

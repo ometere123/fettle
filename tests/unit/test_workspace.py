@@ -1,12 +1,21 @@
 from __future__ import annotations
 
+import os
+import resource
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from fettle.core.contracts import ContractError, sha256_digest
-from fettle.sandbox import MAX_OUTPUT_BYTES, run_project_tests
+from fettle.sandbox import (
+    MAX_OUTPUT_BYTES,
+    MAX_TEST_PROCESSES,
+    _process_limit_ceiling,
+    _process_limit_for_current_environment,
+    run_project_tests,
+)
 from fettle.workspace import (
     discover_projects,
     export_project,
@@ -23,6 +32,15 @@ from fettle.workspace import (
 
 
 class WorkspaceTests(unittest.TestCase):
+    def test_sandbox_process_cap_reserves_headroom_for_shared_uid_tasks(self) -> None:
+        self.assertEqual(_process_limit_ceiling(300, 1000), 300 + MAX_TEST_PROCESSES)
+        self.assertEqual(_process_limit_ceiling(300, 350), 350)
+
+    def test_nested_sandbox_reuses_the_parent_process_cap(self) -> None:
+        _, hard_limit = resource.getrlimit(resource.RLIMIT_NPROC)
+        with patch.dict(os.environ, {"FETTLE_SANDBOX_NPROC_LIMIT": "300"}):
+            self.assertEqual(_process_limit_for_current_environment(), min(300, hard_limit))
+
     def create_project(self, parent: str, name: str = "demo") -> Path:
         root = Path(parent) / name
         initialize_project(root, project_id=name, name=name)

@@ -1,0 +1,216 @@
+{
+  "gamma_used": false,
+  "network_operations": 0,
+  "observed_at": "2026-12-13T02:05:08Z",
+  "private_key_material_saved": false,
+  "project_revision": "50c320d78d97d07815e2755475545ba9d0fd52c0",
+  "sdk": "bittensor==11.3.11",
+  "signature_scheme": "btauth/1 sr25519",
+  "starters": [
+    {
+      "client_pid": 2404,
+      "negative_cases": {
+        "invalid_signature": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        },
+        "invalid_utf8_body": {
+          "actual_status": 400,
+          "expected_status": 400,
+          "passed": true
+        },
+        "payload_mutation": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        },
+        "replay": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        },
+        "signed_malformed_body": {
+          "actual_status": 400,
+          "expected_status": 400,
+          "passed": true
+        },
+        "stale_timestamp": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        },
+        "trusted_but_disallowed_sender": {
+          "actual_status": 403,
+          "expected_status": 403,
+          "passed": true
+        },
+        "unauthenticated": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        },
+        "unknown_input_field": {
+          "actual_status": 400,
+          "expected_status": 400,
+          "passed": true
+        },
+        "wrong_receiver": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        }
+      },
+      "output": {
+        "text": "FETTLE CPU"
+      },
+      "separate_processes": true,
+      "service_pid": 2406,
+      "starter": "transform",
+      "valid_request_status": 200
+    },
+    {
+      "client_pid": 2404,
+      "negative_cases": {
+        "invalid_signature": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        },
+        "invalid_utf8_body": {
+          "actual_status": 400,
+          "expected_status": 400,
+          "passed": true
+        },
+        "payload_mutation": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        },
+        "replay": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        },
+        "signed_malformed_body": {
+          "actual_status": 400,
+          "expected_status": 400,
+          "passed": true
+        },
+        "stale_timestamp": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        },
+        "trusted_but_disallowed_sender": {
+          "actual_status": 403,
+          "expected_status": 403,
+          "passed": true
+        },
+        "unauthenticated": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        },
+        "unknown_input_field": {
+          "actual_status": 400,
+          "expected_status": 400,
+          "passed": true
+        },
+        "wrong_receiver": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        }
+      },
+      "output": {
+        "matches": [
+          {
+            "id": "a",
+            "score": 2,
+            "text": "subnet validator"
+          },
+          {
+            "id": "b",
+            "score": 2,
+            "text": "validator subnet weights"
+          }
+        ],
+        "query": "subnet validator",
+        "scoring": "query-token-overlap-v1"
+      },
+      "separate_processes": true,
+      "service_pid": 2420,
+      "starter": "retrieve",
+      "valid_request_status": 200
+    },
+    {
+      "client_pid": 2404,
+      "negative_cases": {
+        "invalid_signature": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        },
+        "invalid_utf8_body": {
+          "actual_status": 400,
+          "expected_status": 400,
+          "passed": true
+        },
+        "payload_mutation": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        },
+        "replay": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        },
+        "signed_malformed_body": {
+          "actual_status": 400,
+          "expected_status": 400,
+          "passed": true
+        },
+        "stale_timestamp": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        },
+        "trusted_but_disallowed_sender": {
+          "actual_status": 403,
+          "expected_status": 403,
+          "passed": true
+        },
+        "unauthenticated": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        },
+        "unknown_input_field": {
+          "actual_status": 400,
+          "expected_status": 400,
+          "passed": true
+        },
+        "wrong_receiver": {
+          "actual_status": 401,
+          "expected_status": 401,
+          "passed": true
+        }
+      },
+      "output": {
+        "label": "incident",
+        "matched_terms": [
+          "down"
+        ],
+        "policy": "fettle-rule-classifier-v1"
+      },
+      "separate_processes": true,
+      "service_pid": 2434,
+      "starter": "classify",
+      "valid_request_status": 200
+    }
+  ],
+  "status": "passed",
+  "verification": "real loopback HTTP between separate service and SDK client processes"
+}
