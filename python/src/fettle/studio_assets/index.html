@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f3ed">
+  <title>Fettle Studio</title>
+  <link rel="stylesheet" href="/assets/studio.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#workspace" aria-label="Fettle Studio home">
+      <span class="brand-mark" aria-hidden="true"><i></i><b></b></span>
+      <span class="brand-name">fettle</span>
+      <span class="brand-edition">STUDIO</span>
+    </a>
+    <div class="top-context">
+      <span class="context-label">PROJECT</span>
+      <span class="project-name" id="project-name">Connecting…</span>
+    </div>
+    <div class="top-actions">
+      <span class="network-chip"><span class="status-dot" aria-hidden="true"></span><span id="network-label">Local</span></span>
+      <button class="icon-button" id="theme-button" type="button" aria-label="Switch color theme" title="Switch color theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="workspace" class="app-shell" aria-label="Fettle local Studio">
+    <aside class="rail" aria-label="Workspace navigation">
+      <div class="rail-group">
+        <p class="rail-heading">WORKSPACE</p>
+        <button class="rail-link selected" type="button" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6l2 2h8v11H4z"></path><path d="M4 8h16"></path></svg>
+          <span>Project files</span>
+        </button>
+      </div>
+      <div class="rail-bottom">
+        <div class="runner-mini">
+          <span class="mini-icon" aria-hidden="true">R</span>
+          <div><span class="mini-title">Local runner</span><span class="mini-state" id="runner-mini-state">Not started</span></div>
+        </div>
+        <div class="rail-version">Fettle <span id="fettle-version">local</span></div>
+      </div>
+    </aside>
+
+    <section class="main-column">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">PROJECT / FILES</div>
+          <h1 id="heading-name">Project workspace</h1>
+          <p class="subtitle" id="project-root">Reading local project manifest…</p>
+        </div>
+        <div class="heading-actions">
+          <button class="button quiet" id="reload-button" type="button">Reload file</button>
+          <button class="button primary" id="save-button" type="button" disabled>Save changes <kbd>⌘ S</kbd></button>
+        </div>
+      </div>
+
+      <div class="network-banner" role="status">
+        <span class="banner-icon" aria-hidden="true">i</span>
+        <span><strong>Local workspace.</strong> The project is connected; no chain identity or runner is selected.</span>
+        <span class="banner-spacer"></span>
+        <span class="banner-tag" id="runner-banner-state">RUNNER NOT STARTED</span>
+      </div>
+
+      <div class="workbench">
+        <section class="file-panel panel" aria-label="Project file browser">
+          <div class="panel-header">
+            <div><h2>Files</h2><span class="panel-count" id="file-count">—</span></div>
+            <button class="small-icon-button" id="new-file-button" type="button" aria-label="Create a file" title="Create a file">+</button>
+          </div>
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 4.2 4.2"></path></svg>
+            <span class="visually-hidden">Search project files</span>
+            <input id="search-input" type="search" placeholder="Search project" autocomplete="off">
+            <kbd>/</kbd>
+          </label>
+          <div class="tree-label">PROJECT ROOT</div>
+          <div id="file-list" class="file-list" role="listbox" aria-label="Project files"></div>
+          <div class="file-panel-foot"><span class="tiny-dot"></span><span>Files stay on this machine</span></div>
+        </section>
+
+        <section class="editor-panel panel" aria-label="File editor">
+          <div class="editor-topline">
+            <div class="breadcrumbs" id="breadcrumbs"><span>Workspace</span><span aria-hidden="true">/</span><span class="current-crumb">No file selected</span></div>
+            <span class="save-state" id="save-state">No file open</span>
+          </div>
+          <div id="empty-editor" class="empty-editor">
+            <div class="empty-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+            <h2>Your project, in one place.</h2>
+            <p>Select a file to inspect it, or create a new text file. Saves use a content digest so edits made elsewhere are never silently overwritten.</p>
+            <button class="button quiet" id="empty-new-file" type="button">Create a file</button>
+          </div>
+          <div id="editor-wrap" class="editor-wrap" hidden>
+            <div class="editor-toolbar">
+              <div class="editor-language"><span class="file-type-dot" aria-hidden="true"></span><span id="language-label">TEXT</span><span class="editor-digest" id="digest-label"></span></div>
+              <div class="editor-actions">
+                <button class="text-button" id="draft-button" type="button">Save draft</button>
+                <button class="text-button" id="recover-button" type="button">Recover draft</button>
+              </div>
+            </div>
+            <label for="editor" class="visually-hidden">Current file content</label>
+            <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-describedby="editor-help"></textarea>
+            <div class="editor-footer" id="editor-help"><span id="line-count">0 lines</span><span>UTF-8 · Plain text</span><span id="dirty-label">Saved</span></div>
+          </div>
+          <div class="statusbar"><span class="statusbar-left"><span class="status-dot" aria-hidden="true"></span><span>Local API</span><span class="status-divider">/</span><span>Same-origin session</span></span><span id="statusbar-message">Ready when you are</span></div>
+        </section>
+
+        <aside class="inspector panel" aria-label="Project context">
+          <div class="inspector-heading"><span class="inspector-mark" aria-hidden="true">✳</span><div><h2>Context</h2><p>Connected project facts</p></div></div>
+          <div class="context-section">
+            <div class="context-label">PROJECT</div>
+            <div class="context-value" id="context-project-name">—</div>
+            <div class="context-detail mono" id="context-project-id">—</div>
+          </div>
+          <div class="context-section">
+            <div class="context-label">NETWORK</div>
+            <div class="context-value"><span class="small-status"></span><span id="context-network">Local</span></div>
+            <div class="context-detail" id="context-chain">Chain identity not selected</div>
+          </div>
+          <div class="context-section">
+            <div class="context-label">RUNNER</div>
+            <div class="context-value"><span class="runner-square" aria-hidden="true"></span><span id="context-runner">Not started</span></div>
+            <div class="context-detail">No execution service is connected</div>
+          </div>
+          <div class="context-section current-file-context">
+            <div class="context-label">CURRENT FILE</div>
+            <div class="context-value mono" id="context-file">—</div>
+            <div class="context-detail mono digest-wrap" id="context-digest">No content digest</div>
+          </div>
+          <div class="context-note">
+            <span class="note-icon" aria-hidden="true">↳</span>
+            <p><strong>Changes are reviewable.</strong> Each save is bound to the version you opened. If another process changes the file, your draft stays here and the save is blocked.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

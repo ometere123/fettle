@@ -35,3 +35,27 @@
 **Reason:** The official local signer path must be exercised without presenting local disposable value as public economics or quietly weakening mainnet policy.
 
 **Trade-off:** This is only a local feasibility probe. Wallet approval UX, exact fee/amount binding, Gamma flows and replay-safe recovery remain unimplemented.
+
+## D006 — Local Studio and editor share the project workspace
+
+**Decision:** Use one filesystem-backed workspace service for CLI and loopback Studio. Writes are digest compare-and-swap operations; imports copy source for review without executing it; exports include file digests and omit known secret/runtime/dependency paths.
+
+**Reason:** F01/F03 require the terminal and Studio to edit the same real project state, with conflicts and drafts handled explicitly.
+
+**Trade-off:** This is a local single-user project store. It does not provide remote persistence, tenant isolation, a public portal, or a comprehensive secret classifier.
+
+## D007 — Restrict project tests to read-only source and bounded scratch
+
+**Decision:** Require explicit project-code consent and Linux bubblewrap. Run a filtered snapshot with no network, read-only source, 16/64/128 MiB tmpfs caps for home/workspace/tmp, process and address-space limits, wall deadline, output-file cap and cleanup.
+
+**Reason:** Testing an imported repository executes untrusted code. A shell allowlist alone does not constrain file, network or resource effects.
+
+**Trade-off:** Projects needing writes must use `/workspace` or `/tmp`, which are disposable and quota-limited. Missing bubblewrap blocks execution with no unsandboxed fallback.
+
+## D008 — Keep fastnet failures visible
+
+**Decision:** Preserve the fast-block localnet results as a separate genesis, report the accepted-but-unapplied weight commit as failed, and keep endpoint publication blocked after the runtime rejects loopback IP.
+
+**Reason:** Transaction inclusion and local HTTP success do not establish weight application or provider discovery. The Drand clock and address constraints are part of the observed runtime behavior.
+
+**Trade-off:** G0.5/G0.7 stay open until a routable runner and compatible reveal schedule are reproduced. No fake public endpoint or weight state is introduced.

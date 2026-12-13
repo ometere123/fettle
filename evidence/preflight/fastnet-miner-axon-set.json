@@ -1,0 +1,12 @@
+{
+  "success": false,
+  "message": "An invalid IP address is passed to the serve function.",
+  "error": {
+    "message": "An invalid IP address is passed to the serve function.",
+    "name": "InvalidIpAddress",
+    "code": "invalid_argument",
+    "remediation": "check the argument values against the operation schema",
+    "description": "The `ip` argument to serve_axon or serve_prometheus is not a valid address for the declared `ip_type` (prometheus additionally rejects the zero address). Verify the IP encodes correctly as IPv4 or IPv6 and matches the `ip_type` passed.",
+    "docs_url": "https://www.bittensor.com/docs/errors/chain/InvalidIpAddress"
+  }
+}

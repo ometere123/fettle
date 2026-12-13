@@ -1,0 +1,12 @@
+{
+  "netuid": 3,
+  "block": 2957,
+  "tempo": 10,
+  "epoch_index": 28,
+  "last_epoch_block": 2950,
+  "blocks_since_last_step": 7,
+  "pending_epoch_at": null,
+  "next_epoch_start_block": 2960,
+  "blocks_remaining": 3,
+  "seconds_remaining": 0.75
+}

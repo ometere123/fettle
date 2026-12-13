@@ -1,0 +1,11 @@
+{
+  "number": 1211,
+  "hash": "0x498632195e1c21e778743e84d9647cc7026099b0732452f9059fe66191e6e7ad",
+  "timestamp": "2026-12-12T23:49:40+00:00",
+  "extrinsics": [
+    "Timestamp.set",
+    "MevShield.announce_next_key",
+    "SubtensorModule.commit_timelocked_mechanism_weights"
+  ],
+  "explorer_url": null
+}

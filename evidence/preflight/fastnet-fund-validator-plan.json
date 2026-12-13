@@ -1,0 +1,25 @@
+{
+  "op": "transfer",
+  "summary": "transfer τ1.000000000 to 5ERaxMKVjpHq5GL1kESHdZuCQodhKz2zcjyPfQbKWQFKesEA",
+  "signer": "coldkey",
+  "signer_address": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+  "args": {
+    "dest_ss58": "5ERaxMKVjpHq5GL1kESHdZuCQodhKz2zcjyPfQbKWQFKesEA",
+    "amount_tao": "1",
+    "keep_alive": true,
+    "hashed_descriptor": null
+  },
+  "fee_tao": 0.000101874,
+  "shielded": false,
+  "spend_tao": 1.0,
+  "spend_unbounded": false,
+  "effects": [
+    "transfer τ1.000000000 to 5ERaxMKVjpHq5GL1kESHdZuCQodhKz2zcjyPfQbKWQFKesEA"
+  ],
+  "warnings": [],
+  "violations": [],
+  "ok": true,
+  "preview": {},
+  "docs_url": "https://www.bittensor.com/docs/tx/transfer",
+  "command": "btcli --network local --wallet-path .runtime/wallets --wallet localnet-alice wallet transfer --dest 5ERaxMKVjpHq5GL1kESHdZuCQodhKz2zcjyPfQbKWQFKesEA --amount-tao 1 --no-mev-shield"
+}

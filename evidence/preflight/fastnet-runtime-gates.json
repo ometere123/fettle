@@ -1,0 +1,24 @@
+{
+  "admin_freeze_window_blocks": 10,
+  "finalized_block": 8907,
+  "genesis_hash": "0x1a70db37ff11e2bfb890a3a3d2ca2cc4d64713fed13a59887cc36958920f2716",
+  "head_block": 8911,
+  "meaning": "Direct typed storage sample. Empty maps do not verify an applied weight.",
+  "network": "local",
+  "observed_at": "2026-12-13T00:32:57.308728+00:00",
+  "runtime_spec_version": 502,
+  "subnets": {
+    "2": {
+      "blocks_until_epoch": 3,
+      "last_epoch_block": 8904,
+      "tempo": 10
+    },
+    "3": {
+      "blocks_until_epoch": 9,
+      "last_epoch_block": 8910,
+      "tempo": 10
+    }
+  },
+  "timelocked_weight_commits_netuid_2": {},
+  "weights_readback_netuid_2": {}
+}

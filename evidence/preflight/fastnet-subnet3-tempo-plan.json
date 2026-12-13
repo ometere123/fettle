@@ -1,0 +1,24 @@
+{
+  "op": "set_hyperparameter",
+  "summary": "set hyperparameter tempo=360 on netuid 3",
+  "signer": "coldkey",
+  "signer_address": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+  "args": {
+    "netuid": 3,
+    "name": "tempo",
+    "value": 360
+  },
+  "fee_tao": 0.000191354,
+  "shielded": false,
+  "spend_tao": null,
+  "spend_unbounded": false,
+  "effects": [
+    "set hyperparameter tempo=360 on netuid 3"
+  ],
+  "warnings": [],
+  "violations": [],
+  "ok": true,
+  "preview": {},
+  "docs_url": "https://www.bittensor.com/docs/tx/set-hyperparameter",
+  "command": "btcli --network local --wallet-path .runtime/wallets --wallet localnet-alice --wallet-hotkey owner hparams set --netuid 3 --name tempo --value 360"
+}

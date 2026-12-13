@@ -1,0 +1,9 @@
+{
+  "netuid": 3,
+  "name": "tempo",
+  "value": 10,
+  "normalized": null,
+  "kind": "blocks",
+  "doc": "Blocks per epoch: how often the subnet runs consensus and distributes emissions. Owner changes are bounded to 360-50,400 blocks, rate-limited to one per 360 blocks, and reset the epoch cycle.",
+  "owner_settable": true
+}

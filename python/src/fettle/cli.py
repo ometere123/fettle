@@ -5,6 +5,7 @@ import importlib.metadata
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -13,7 +14,23 @@ import urllib.request
 from pathlib import Path
 
 from fettle import __version__
-from fettle.core.contracts import ContractError, ProjectManifest
+from fettle.core.contracts import ContractError, ProjectManifest, open_project_file
+from fettle.sandbox import run_project_tests
+from fettle.workspace import (
+    discover_projects,
+    export_project,
+    import_project,
+    initialize_project,
+    list_project_files,
+    load_manifest,
+    project_summary,
+    read_project_file,
+    recover_draft,
+    rename_project_file,
+    save_draft,
+    search_project,
+    write_project_file,
+)
 
 
 def _doctor() -> dict[str, object]:
@@ -57,10 +74,71 @@ def _doctor() -> dict[str, object]:
         "project_root": os.environ.get("FETTLE_PROJECT_ROOT"),
         "network_mode": "local", "status": "ready" if daemon and localnet_rpc else "blocked",
         "remediation": remediation,
+        "safe_project_test_sandbox": shutil.which("bwrap") is not None and sys.platform == "linux",
     }
 
 
+def _project_root(path: str | None) -> Path:
+    selected = path or os.environ.get("FETTLE_PROJECT_ROOT") or "."
+    return Path(selected).expanduser()
+
+
+def _read_content(value: str) -> bytes:
+    if value == "-":
+        return sys.stdin.buffer.read(4 * 1024 * 1024 + 1)
+    return value.encode("utf-8")
+
+
+def _print_json(value: object) -> None:
+    print(json.dumps(value, ensure_ascii=False, sort_keys=True))
+
+
+def _slug(value: str) -> str:
+    slug = re.sub(r"[^a-z0-9_-]+", "_", value.lower()).strip("_-")
+    if not slug or not slug[0].isalpha():
+        slug = "project_" + slug
+    return slug[:63]
+
+
+def _interactive_home() -> int:
+    while True:
+        print(f"Fettle {__version__}  ·  local developer workspace")
+        try:
+            summary = project_summary(Path.cwd())
+        except (OSError, ContractError):
+            print("Project: none selected  ·  start with `fettle init <path>`")
+        else:
+            manifest = summary["manifest"]
+            print(f"Project: {manifest['name']}  ·  network: {manifest['network']['mode']}  ·  runner: not started")
+        print()
+        print("  1  Open local Studio")
+        print("  2  Inspect project")
+        print("  3  Check local capabilities")
+        print("  h  Command help")
+        print("  0  Exit")
+        try:
+            choice = input("Choose an action › ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return 0
+        if choice == "1":
+            return main(["studio"])
+        if choice == "2":
+            return main(["project", "open", "."])
+        if choice == "3":
+            return main(["doctor"])
+        if choice == "h":
+            return main(["--help"])
+        if choice in ("", "0", "q", "quit", "exit"):
+            return 0
+        print("Choose 1, 2, 3, h or 0.")
+
+
 def main(argv: list[str] | None = None) -> int:
+    if argv is None:
+        argv = sys.argv[1:]
+    if not argv and sys.stdin.isatty():
+        return _interactive_home()
     parser = argparse.ArgumentParser(prog="fettle", description="Evidence-first Bittensor developer workspace")
     parser.add_argument("--version", action="version", version=f"fettle {__version__}")
     sub = parser.add_subparsers(dest="command")
@@ -70,6 +148,78 @@ def main(argv: list[str] | None = None) -> int:
     validate.add_argument("path", nargs="?", default="fettle.project.json")
     verify = sub.add_parser("evidence-verify", help="verify a bundle's SHA-256 checksums")
     verify.add_argument("path")
+    init = sub.add_parser("init", help="create a local Fettle project without executing code")
+    init.add_argument("path", nargs="?", default=".")
+    init.add_argument("--name")
+    init.add_argument("--id")
+    init.add_argument("--kind", choices=("subnet", "consumer", "composition", "component"), default="subnet")
+    init.add_argument("--network", choices=("local", "testnet", "mainnet", "devnet", "fixture"), default="local")
+    project = sub.add_parser("project", help="inspect real local Fettle projects")
+    project_actions = project.add_subparsers(dest="project_action", required=True)
+    project_list = project_actions.add_parser("list", help="find manifests below a directory")
+    project_list.add_argument("path", nargs="?", default=".")
+    project_list.add_argument("--json", action="store_true")
+    project_open = project_actions.add_parser("open", help="validate and describe a project")
+    project_open.add_argument("path", nargs="?", default=".")
+    project_open.add_argument("--json", action="store_true")
+    project_import = project_actions.add_parser("import", help="copy a local source tree without executing it")
+    project_import.add_argument("source")
+    project_import.add_argument("--destination", required=True)
+    project_import.add_argument("--id")
+    project_import.add_argument("--name")
+    project_import.add_argument("--json", action="store_true")
+    project_export = project_actions.add_parser("export", help="write a source archive with an integrity report")
+    project_export.add_argument("path", nargs="?", default=".")
+    project_export.add_argument("--output", required=True)
+    project_export.add_argument("--json", action="store_true")
+    files = sub.add_parser("file", help="inspect and safely edit project files")
+    file_actions = files.add_subparsers(dest="file_action", required=True)
+    file_list = file_actions.add_parser("list", help="list visible regular project files")
+    file_list.add_argument("--project", default=None)
+    file_list.add_argument("--json", action="store_true")
+    file_read = file_actions.add_parser("read", help="read a project file and its content digest")
+    file_read.add_argument("path")
+    file_read.add_argument("--project", default=None)
+    file_read.add_argument("--json", action="store_true")
+    file_write = file_actions.add_parser("write", help="create or compare-and-swap save a file")
+    file_write.add_argument("path")
+    file_write.add_argument("--project", default=None)
+    file_write.add_argument("--content", required=True, help="UTF-8 text or '-' to read stdin")
+    write_intent = file_write.add_mutually_exclusive_group(required=True)
+    write_intent.add_argument("--if-match", help="digest returned by file read")
+    write_intent.add_argument("--create", action="store_true", help="require that the file is absent")
+    file_write.add_argument("--json", action="store_true")
+    file_rename = file_actions.add_parser("rename", help="rename a file without overwriting a destination")
+    file_rename.add_argument("source")
+    file_rename.add_argument("destination")
+    file_rename.add_argument("--project", default=None)
+    file_rename.add_argument("--if-match", required=True)
+    file_rename.add_argument("--json", action="store_true")
+    file_search = file_actions.add_parser("search", help="search bounded UTF-8 text in project files")
+    file_search.add_argument("query")
+    file_search.add_argument("--project", default=None)
+    file_search.add_argument("--case-sensitive", action="store_true")
+    file_search.add_argument("--json", action="store_true")
+    file_draft = file_actions.add_parser("draft", help="save or recover a local unsaved draft")
+    draft_actions = file_draft.add_subparsers(dest="draft_action", required=True)
+    draft_save = draft_actions.add_parser("save", help="store an uncommitted draft under .fettle/drafts")
+    draft_save.add_argument("path")
+    draft_save.add_argument("--content", required=True, help="UTF-8 text or '-' to read stdin")
+    draft_save.add_argument("--project", default=None)
+    draft_show = draft_actions.add_parser("show", help="print a locally stored draft")
+    draft_show.add_argument("path")
+    draft_show.add_argument("--project", default=None)
+    draft_recover = draft_actions.add_parser("recover", help="recover only when the original file has not changed")
+    draft_recover.add_argument("path")
+    draft_recover.add_argument("--project", default=None)
+    run = sub.add_parser("test", help="run project unittest files in a bounded, networkless sandbox")
+    run.add_argument("--project", default=None)
+    run.add_argument("--timeout", type=int, default=120)
+    run.add_argument("--allow-project-code", action="store_true", help="confirm that you reviewed and authorize execution of project tests")
+    run.add_argument("--json", action="store_true")
+    studio = sub.add_parser("studio", help="serve the local, loopback-only project editor")
+    studio.add_argument("--project", default=None)
+    studio.add_argument("--port", type=int, default=0, help="loopback TCP port (default: choose an available port)")
     args = parser.parse_args(argv)
     if args.command == "doctor":
         result = _doctor()
@@ -81,12 +231,189 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if result["status"] == "ready" else 3
     if args.command == "project-validate":
         try:
-            value = json.loads(Path(args.path).read_text(encoding="utf-8"))
-            ProjectManifest.from_dict(value)
+            manifest_path = Path(args.path).expanduser()
+            if manifest_path.is_dir():
+                load_manifest(manifest_path)
+            else:
+                with open_project_file(manifest_path.parent, manifest_path.name) as stream:
+                    ProjectManifest.from_dict(json.loads(stream.read()))
         except (OSError, json.JSONDecodeError, ContractError, TypeError) as exc:
             print(f"Invalid project manifest: {exc}", file=sys.stderr)
             return 2
         print(f"Valid project manifest: {args.path}")
+        return 0
+    if args.command == "init":
+        path = Path(args.path).expanduser()
+        name = args.name or (path.name if path.name not in ("", ".") else Path.cwd().name)
+        try:
+            manifest = initialize_project(
+                path,
+                project_id=args.id or _slug(name),
+                name=name,
+                kind=args.kind,
+                network_mode=args.network,
+            )
+        except (OSError, ContractError) as exc:
+            print(f"Project creation failed: {exc}", file=sys.stderr)
+            return 2
+        print(f"Created {manifest.kind} project '{manifest.name}' at {path.resolve()}")
+        print(f"Network: {manifest.network.mode.value} configuration, chain identity not selected")
+        print("Next: fettle project open . && fettle doctor")
+        return 0
+    if args.command == "project":
+        try:
+            if args.project_action == "import":
+                result = import_project(
+                    Path(args.source).expanduser(),
+                    Path(args.destination),
+                    project_id=args.id,
+                    name=args.name,
+                )
+                if args.json:
+                    _print_json(result)
+                else:
+                    manifest = result["project"]["manifest"]
+                    print(f"Imported {manifest['name']} to {result['destination']}")
+                    print("Source code was copied for review; no imported code was executed.")
+                    print(f"License files listed: {', '.join(result['report']['license_files']) or 'none found'}")
+                    print(f"Dependency files listed: {', '.join(result['report']['dependency_files']) or 'none found'}")
+                return 0
+            if args.project_action == "export":
+                result = export_project(Path(args.path).expanduser(), Path(args.output))
+                if args.json:
+                    _print_json(result)
+                else:
+                    print(f"Exported {result['file_count']} files ({result['total_bytes']} bytes) to {result['destination']}")
+                    print("The archive includes fettle-export.json with per-file SHA-256 digests.")
+                return 0
+            if args.project_action == "list":
+                result = discover_projects(Path(args.path).expanduser())
+                if args.json:
+                    _print_json(result)
+                elif not result:
+                    print("No valid Fettle projects found.")
+                else:
+                    for project_info in result:
+                        manifest = project_info["manifest"]
+                        print(f"{manifest['project_id']:<24} {manifest['kind']:<12} {manifest['name']}  {project_info['root']}")
+                return 0
+            result = project_summary(Path(args.path).expanduser())
+            if args.json:
+                _print_json(result)
+            else:
+                manifest = result["manifest"]
+                print(f"Project: {manifest['name']} ({manifest['project_id']})")
+                print(f"Kind: {manifest['kind']}")
+                print(f"Root: {result['root']}")
+                network = manifest["network"]
+                identity = network["genesis_hash"] or "chain identity not selected"
+                print(f"Network: {network['mode']} ({identity})")
+                print("Runner: not started")
+            return 0
+        except (OSError, ContractError) as exc:
+            print(f"Project operation failed: {exc}", file=sys.stderr)
+            return 2
+    if args.command == "file":
+        root = _project_root(getattr(args, "project", None))
+        try:
+            load_manifest(root)
+            if args.file_action == "list":
+                result = list_project_files(root)
+                if args.json:
+                    _print_json(result)
+                else:
+                    for path in result:
+                        print(path)
+                return 0
+            if args.file_action == "read":
+                content, digest = read_project_file(root, args.path)
+                text = content.decode("utf-8")
+                if args.json:
+                    _print_json({"path": args.path, "digest": digest, "content": text})
+                else:
+                    print(f"# {args.path}  {digest}")
+                    sys.stdout.write(text)
+                    if not text.endswith("\n"):
+                        print()
+                return 0
+            if args.file_action == "write":
+                payload = _read_content(args.content)
+                result = write_project_file(
+                    root,
+                    args.path,
+                    payload,
+                    expected_digest=args.if_match,
+                    create_new=args.create,
+                )
+                if args.json:
+                    _print_json(result.__dict__ if hasattr(result, "__dict__") else {
+                        "path": result.path, "created": result.created, "old_digest": result.old_digest, "digest": result.digest,
+                    })
+                else:
+                    action = "Created" if result.created else "Saved"
+                    print(f"{action} {result.path}  {result.digest}")
+                return 0
+            if args.file_action == "rename":
+                result = rename_project_file(root, args.source, args.destination, args.if_match)
+                if args.json:
+                    _print_json(result)
+                else:
+                    print(f"Renamed {result['from']} to {result['to']}  {result['digest']}")
+                return 0
+            if args.file_action == "search":
+                result = search_project(root, args.query, case_sensitive=args.case_sensitive)
+                if args.json:
+                    _print_json(result)
+                else:
+                    for match in result:
+                        print(f"{match['path']}:{match['line']}: {match['text']}")
+                    if not result:
+                        print("No matches.")
+                return 0
+            if args.file_action == "draft":
+                if args.draft_action == "save":
+                    result = save_draft(root, args.path, _read_content(args.content))
+                    _print_json(result)
+                    return 0
+                if args.draft_action == "show":
+                    draft_path = ".fettle/drafts/" + __import__("hashlib").sha256(args.path.encode("utf-8")).hexdigest() + ".json"
+                    payload, _ = read_project_file(root, draft_path)
+                    draft = json.loads(payload)
+                    import base64
+                    recovered = base64.b64decode(draft["content_base64"], validate=True).decode("utf-8")
+                    print(recovered, end="" if recovered.endswith("\n") else "\n")
+                    return 0
+                result = recover_draft(root, args.path)
+                _print_json({"path": result.path, "created": result.created, "digest": result.digest})
+                return 0
+        except (OSError, UnicodeError, json.JSONDecodeError, ContractError) as exc:
+            print(f"File operation failed: {exc}", file=sys.stderr)
+            return 2
+    if args.command == "test":
+        try:
+            result = run_project_tests(_project_root(args.project), timeout_seconds=args.timeout, allow_project_code=args.allow_project_code)
+        except (OSError, ContractError, subprocess.SubprocessError) as exc:
+            print(f"Test run blocked: {exc}", file=sys.stderr)
+            return 3
+        if args.json:
+            _print_json(result.to_dict())
+        else:
+            print(f"Project test status: {result.status} ({result.duration_seconds:.2f}s; {result.sandbox})")
+            sys.stdout.write(result.output)
+            if result.output and not result.output.endswith("\n"):
+                print()
+        return 0 if result.status == "passed" else 1
+    if args.command == "studio":
+        from fettle.studio_server import serve
+        try:
+            root = _project_root(args.project).resolve(strict=True)
+            load_manifest(root)
+            if not 0 <= args.port <= 65535:
+                raise ContractError("port must be between 0 and 65535")
+            serve(root, args.port)
+        except (OSError, ContractError) as exc:
+            print(f"Studio could not start: {exc}", file=sys.stderr)
+            return 3
         return 0
     if args.command == "evidence-verify":
         from fettle.evidence.bundle import verify_bundle

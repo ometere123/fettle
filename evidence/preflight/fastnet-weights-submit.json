@@ -1,0 +1,10 @@
+{
+  "success": true,
+  "message": "Success",
+  "block_hash": "0x498632195e1c21e778743e84d9647cc7026099b0732452f9059fe66191e6e7ad",
+  "extrinsic_id": "1211-0002",
+  "fee_tao": 0.0,
+  "data": {
+    "reveal_round": 34772004
+  }
+}

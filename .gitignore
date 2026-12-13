@@ -1,5 +1,6 @@
 .venv/
 .runtime/
+.fettle/
 .pytest_cache/
 .ruff_cache/
 __pycache__/

@@ -114,6 +114,7 @@ def main(argv: list[str] | None = None) -> int:
 
     validator = wallet("local-validator", "validator")
     miner = wallet("local-miner", "miner")
+    trusted_but_disallowed = wallet("localnet-alice", "owner")
     validator_hotkey = validator.hotkey.ss58_address
     miner_hotkey = miner.hotkey.ss58_address
     genesis_hash = rpc("chain_getBlockHash", [0])
@@ -148,14 +149,23 @@ def main(argv: list[str] | None = None) -> int:
     flipped = signature[:-1] + ("0" if signature[-1] != "0" else "1")
     invalid_headers = {**invalid_source_headers, "X-Bittensor-Signature": flipped}
     invalid_signature = expect("invalid signature", post_json(request_body, invalid_headers, timeout=args.timeout), 401)
+    # The service may itself be published by the miner hotkey. Select an
+    # actually different receiver rather than assuming the miner is not owner.
+    wrong_receiver = next(
+        hotkey for hotkey in (validator_hotkey, miner_hotkey)
+        if hotkey != owner_hotkey
+    )
     wrong_receiver_headers = bt.http_auth.sign(
-        validator, method="POST", path=SERVICE_PATH, body=request_body, receiver_ss58=miner_hotkey,
+        validator, method="POST", path=SERVICE_PATH, body=request_body, receiver_ss58=wrong_receiver,
     )
     wrong_receiver = expect("wrong receiver", post_json(request_body, wrong_receiver_headers, timeout=args.timeout), 401)
     unauthorized_headers = bt.http_auth.sign(
-        miner, method="POST", path=SERVICE_PATH, body=request_body, receiver_ss58=owner_hotkey,
+        trusted_but_disallowed, method="POST", path=SERVICE_PATH, body=request_body, receiver_ss58=owner_hotkey,
     )
-    unauthorized = expect("unauthorized hotkey", post_json(request_body, unauthorized_headers, timeout=args.timeout), 403)
+    unauthorized = expect(
+        "trusted but disallowed hotkey",
+        post_json(request_body, unauthorized_headers, timeout=args.timeout), 403,
+    )
     malformed_body = canonical_json({"text": 5})
     malformed_headers = bt.http_auth.sign(
         validator, method="POST", path=SERVICE_PATH, body=malformed_body, receiver_ss58=owner_hotkey,

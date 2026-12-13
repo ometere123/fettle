@@ -1,0 +1,17 @@
+{
+  "network": "local project only; no chain operation",
+  "results": {
+    "authenticated_project_read": 200,
+    "compare_and_swap_create": 201,
+    "cross_origin_mutation": 403,
+    "cross_origin_session_exchange": 403,
+    "draft_save_and_recovery": "passed",
+    "loopback_html_and_security_headers": 200,
+    "one_time_session_exchange": 200,
+    "project_search": 200,
+    "stale_edit_conflict": 409,
+    "unauthenticated_project_read": 401
+  },
+  "tokens_or_cookies_recorded": false,
+  "verification": "local integration check against a real loopback Studio process"
+}

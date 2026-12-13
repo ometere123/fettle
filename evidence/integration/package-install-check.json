@@ -1,0 +1,16 @@
+{
+  "asset_count": 3,
+  "cli_version": "fettle 0.1.0.dev0",
+  "install_target": "/tmp/fettle-clean-install",
+  "installed_package_probe": [
+    "/tmp/fettle-clean-install/fettle/__init__.py",
+    "True"
+  ],
+  "sha256": "017042fde7484dee5f2dd835c6771184ec9fb9be466e5da5af200ae075d1bba2",
+  "studio_assets_in_wheel": [
+    "fettle/studio_assets/app.js",
+    "fettle/studio_assets/index.html",
+    "fettle/studio_assets/studio.css"
+  ],
+  "wheel": "fettle_devos-0.1.0.dev0-py3-none-any.whl"
+}

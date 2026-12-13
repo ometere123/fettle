@@ -1,0 +1,26 @@
+{
+  "op": "serve_axon",
+  "summary": "serve axon 127.0.0.1:8765 on netuid 2",
+  "signer": "hotkey",
+  "signer_address": "5HKR338Mo47vS7iwZv8KA3bsBefo1RZZcT6pTc19BGtWpTEj",
+  "args": {
+    "netuid": 2,
+    "ip": "127.0.0.1",
+    "port": 8765,
+    "protocol": 4,
+    "version": 1
+  },
+  "fee_tao": 0.0,
+  "shielded": false,
+  "spend_tao": null,
+  "spend_unbounded": false,
+  "effects": [
+    "serve axon 127.0.0.1:8765 on netuid 2"
+  ],
+  "warnings": [],
+  "violations": [],
+  "ok": true,
+  "preview": {},
+  "docs_url": "https://www.bittensor.com/docs/tx/serve-axon",
+  "command": "btcli --network local --wallet-path .runtime/wallets --wallet local-miner --wallet-hotkey miner axon set --netuid 2 --ip 127.0.0.1 --port 8765"
+}

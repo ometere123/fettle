@@ -1,0 +1,15 @@
+{
+  "netuid": 3,
+  "name": null,
+  "symbol": "α₃",
+  "owner_coldkey": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+  "owner_hotkey": "5CSDzHRUKqMc4NDVGtTnvrR42ishFoEqRqh6pmVJ2nRZmYkj",
+  "registered_at": 2673,
+  "tempo": 10,
+  "burn_tao": 0.87222831,
+  "neurons": 1,
+  "state": "registered",
+  "pool_emission_enabled": true,
+  "max_neurons": 256,
+  "identity": null
+}

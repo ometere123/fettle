@@ -1,0 +1,9 @@
+{
+  "netuid": 3,
+  "name": "commit_reveal_weights_enabled",
+  "value": true,
+  "normalized": null,
+  "kind": "bool",
+  "doc": "Whether validators must use commit-reveal for weights, hiding them from copiers until the reveal.",
+  "owner_settable": true
+}

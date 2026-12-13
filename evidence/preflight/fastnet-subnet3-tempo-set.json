@@ -1,0 +1,15 @@
+{
+  "success": false,
+  "message": "Admin operation is prohibited during the protected weights window",
+  "block_hash": "0xd95e5c444e6eb88f9fc6782556a7a0f2a48ca2b950435fa82570df6fdb2c4cf5",
+  "extrinsic_id": "2831-0002",
+  "fee_tao": 0.000191354,
+  "error": {
+    "message": "Admin operation is prohibited during the protected weights window",
+    "name": "AdminActionProhibitedDuringWeightsWindow",
+    "code": "too_early",
+    "remediation": "the required window has not opened yet; wait some blocks and retry",
+    "description": "An owner or admin hyperparameter change was attempted inside the protected freeze window just before the subnet's epoch runs. Check `AdminFreezeWindow` and the blocks remaining until the next epoch (subnet tempo), then retry after the epoch fires.",
+    "docs_url": "https://www.bittensor.com/docs/errors/chain/AdminActionProhibitedDuringWeightsWindow"
+  }
+}
