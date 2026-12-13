@@ -3,15 +3,18 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from fettle.core.contracts import ContractError
 from fettle.relay.consumer import generate_local_consumer
@@ -23,6 +26,44 @@ except ImportError:
 
 
 class ConsumerGenerationTests(unittest.TestCase):
+    def test_typescript_response_limit_stops_oversized_response(self) -> None:
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("Node is unavailable")
+        version = subprocess.run([node, "--version"], capture_output=True, text=True, check=True)
+        if int(version.stdout.lstrip("v").split(".", 1)[0]) < 23:
+            self.skipTest("TypeScript execution requires Node 23 or newer")
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"x" * 65537)
+
+            def log_message(self, *_args: object) -> None:
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with tempfile.TemporaryDirectory() as temp:
+                directory = Path(temp) / "consumer"
+                generate_local_consumer(directory)
+                script = '''
+import {run} from './client.ts';
+try { await run(process.env.FETTLE_TEST_ENDPOINT, 'receiver', {}, async () => ({})); process.exit(1); }
+catch (error) { if (!String(error).includes('response exceeds 65536 bytes')) throw error; }
+'''
+                env = {**os.environ, "FETTLE_TEST_ENDPOINT": f"http://127.0.0.1:{server.server_port}"}
+                result = subprocess.run([node, "--experimental-strip-types", "--input-type=module", "-e", script],
+                                        cwd=directory, env=env, capture_output=True, text=True, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stderr)
+        finally:
+            server.shutdown()
+            thread.join(timeout=5)
+            server.server_close()
+
     def test_generation_is_repeatable_and_never_overwrites(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -42,7 +83,7 @@ class ConsumerGenerationTests(unittest.TestCase):
             spec = importlib.util.spec_from_file_location("generated_client", Path(temp) / "consumer/client.py")
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
-            for endpoint in ("https://example.org:443", "http://127.0.0.1:8765/path", "http://user@127.0.0.1:8765"):
+            for endpoint in ("https://example.org:443", "http://127.0.0.1:8765/path", "http://user@127.0.0.1:8765", "http://localhost:8765"):
                 with self.subTest(endpoint=endpoint), self.assertRaises(ValueError):
                     module._base_url(endpoint)
 
@@ -84,6 +125,32 @@ class ConsumerGenerationTests(unittest.TestCase):
                 with self.assertRaises(urllib.error.HTTPError) as denied:
                     client.run(endpoint, owner.ss58_address, other, {"text": "denied"})
                 self.assertEqual(denied.exception.code, 401)
+                node_path = shutil.which("node")
+                node_major = 0
+                if node_path:
+                    version = subprocess.run([node_path, "--version"], capture_output=True, text=True, check=True)
+                    node_major = int(version.stdout.lstrip("v").split(".", 1)[0])
+                with self.subTest(runtime="typescript-node"):
+                    if node_major < 23:
+                        self.skipTest("TypeScript execution requires Node 23 or newer")
+                    body = b'{"text":"typescript works"}'
+                    headers = bt.http_auth.sign(caller, method="POST", path="/v1/run", body=body,
+                                                receiver_ss58=owner.ss58_address)
+                    script = '''
+import {run} from './client.ts';
+const headers = JSON.parse(process.env.FETTLE_TEST_HEADERS);
+const result = await run(process.env.FETTLE_TEST_ENDPOINT, process.env.FETTLE_TEST_RECEIVER,
+                         {text: 'typescript works'}, async () => headers);
+process.stdout.write(JSON.stringify(result));
+'''
+                    env = {**os.environ, "FETTLE_TEST_HEADERS": json.dumps(headers),
+                           "FETTLE_TEST_ENDPOINT": endpoint, "FETTLE_TEST_RECEIVER": owner.ss58_address}
+                    node = subprocess.run(["node", "--experimental-strip-types", "--input-type=module", "-e", script],
+                                          cwd=directory, env=env, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(node.returncode, 0, node.stderr)
+                    ts_response = json.loads(node.stdout)
+                    self.assertEqual(ts_response["output"]["text"], "TYPESCRIPT WORKS")
+                    self.assertEqual(ts_response["server_process_id"], proc.pid)
             finally:
                 proc.terminate()
                 try:

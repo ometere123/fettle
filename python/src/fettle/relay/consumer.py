@@ -26,7 +26,7 @@ class _NoRedirect(HTTPRedirectHandler):
 def _base_url(url):
     parsed = urlsplit(url)
     try:
-        loopback = parsed.hostname == "localhost" or ipaddress.ip_address(parsed.hostname).is_loopback
+        loopback = ipaddress.ip_address(parsed.hostname).is_loopback
         port = parsed.port
     except (ValueError, TypeError):
         raise ValueError("endpoint must be a loopback HTTP URL") from None
@@ -81,7 +81,7 @@ TS_CLIENT = '''/** Local Fettle starter consumer. The caller supplies a btauth/1
 export type Signer = (request: {method: "POST"; path: string; body: Uint8Array; receiver: string}) => Promise<Record<string, string>>;
 export async function run(endpoint: string, receiver: string, payload: Record<string, unknown>, sign: Signer): Promise<unknown> {
   const url = new URL(endpoint);
-  if (url.protocol !== "http:" || !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) || !url.port || url.username || url.password || !["", "/"].includes(url.pathname) || url.search || url.hash) {
+  if (url.protocol !== "http:" || !["127.0.0.1", "[::1]"].includes(url.hostname) || !url.port || url.username || url.password || !["", "/"].includes(url.pathname) || url.search || url.hash) {
     throw new Error("endpoint must be a loopback HTTP URL with a port and no path");
   }
   const body = new TextEncoder().encode(JSON.stringify(payload));
@@ -89,9 +89,25 @@ export async function run(endpoint: string, receiver: string, payload: Record<st
   const headers = await sign({method: "POST", path: "/v1/run", body, receiver});
   const response = await fetch(new URL("/v1/run", url), {method: "POST", headers: {...headers, "Content-Type": "application/json"}, body, redirect: "error", signal: AbortSignal.timeout(5000)});
   if (!response.ok) throw new Error(`service returned HTTP ${response.status}`);
-  const raw = await response.text();
-  if (new TextEncoder().encode(raw).byteLength > 65536) throw new Error("response exceeds 65536 bytes");
-  return JSON.parse(raw);
+  if (!response.body) throw new Error("service response has no body");
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 65536) throw new Error("response exceeds 65536 bytes");
+      chunks.push(value);
+    }
+  } finally {
+    await reader.cancel();
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return JSON.parse(new TextDecoder("utf-8", {fatal: true}).decode(bytes));
 }
 '''
 

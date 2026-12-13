@@ -17,11 +17,10 @@ overwritten. The generated application accepts an existing wallet path and hotke
 at runtime. It does not create or copy credentials. Install the generated pinned
 SDK requirement and run `python app.py --help` in the generated directory.
 The receiver is the starter's public owner hotkey, and the signer must be in its
-trusted caller allowlist. Calls are restricted to loopback HTTP and refuse redirects.
+trusted caller allowlist. Calls are restricted to numeric loopback HTTP addresses and refuse redirects; hostnames are rejected to avoid name resolution ambiguity.
 
 The generated TypeScript module takes a caller-provided signing function. It
-contains no wallet or secret. TypeScript compilation, a runnable TypeScript signer,
-native discovery and a complete consumer app workflow remain unverified.
+contains no wallet or secret. The generated TypeScript client was type-checked with TypeScript 5.9.3 and called the real local starter through Node 24 with a signature produced by the pinned Python SDK. A standalone TypeScript signer, native discovery and a complete consumer app workflow remain unverified.
 
 To verify the Python adapter against a real signed service process, install the
 optional Bittensor SDK and run:
@@ -31,4 +30,4 @@ python -m unittest tests.unit.test_relay_consumer -v
 ```
 
 Without the SDK, the signed-process test is explicitly skipped; generation and
-endpoint checks still run. This test does not publish a native service or use a chain.
+endpoint checks still run. The TypeScript process subtest requires Node 23 or newer and is reported skipped when unavailable. This test does not publish a native service or use a chain.
