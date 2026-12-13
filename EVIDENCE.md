@@ -267,3 +267,10 @@ GitHub Actions run [49063624835](https://github.com/ometere123/fettle/actions/ru
 ## E032 — Cyclic graph impact regression
 
 Commit `f6278c3` fixes cyclic graph walks returning an originally changed node as its own dependent. The regression covers a cycle and multiple changed nodes; `PYTHONPATH=python/src python -m unittest discover -s tests -v` passed 48 tests locally. This is a graph contract correction, not implementation of project dependency analysis or qualification invalidation. Hosted CI for this change is pending.
+
+
+## E033 — Persistent tests, declared graph, local consumer and Academy
+
+- **Source:** runner `bf08c0a` and Studio `5a1e8bb`/`a193408`; graph `373e7e4`/`584233d`; local consumer `f4df8b9`/`0e728c8`/`161cb47`; Academy `b71da0d`/`76bfb2f`. See [graph](docs/graph.md) and [consumer](docs/relay/local-consumer.md) for scope.
+- **Verification:** `.venv/bin/python -m unittest discover -s tests -q` passed 66 tests, including persistent test job cancellation and interrupted-worker recovery, declared dependency invalidation and tampering, Academy failed/passed checks, and real signed generated Python/TypeScript consumer calls to a separate starter process. `.venv/bin/python scripts/check-studio-api.py` passed, including authenticated Academy execution, sandboxed test job and consent rejection. TypeScript compiled under strict TypeScript 5.9.3 in the local workstream. `git diff --check` passed.
+- **Limits:** only sandboxed Python tests have persistent runner jobs. The consumer is a numeric-loopback starter adapter, not native discovery; TypeScript uses an injected signer. Graph dependencies are user declarations and `release_qualified` remains false. Academy has one exercise and no persisted learner progress. Browser visual/accessibility testing and hosted CI for this revision have not yet been completed.
