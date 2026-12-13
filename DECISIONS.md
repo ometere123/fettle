@@ -99,3 +99,11 @@
 **Reason:** A score plan must be scoped to the exact chain identity and state it was derived from. Re-reading one finalized snapshot and rejecting genesis changes avoids silently applying stale limits to a different local chain.
 
 **Trade-off:** The command is intentionally local-only; testnet/mainnet reads and weight dispatch require separate reviewed flows. The pinned Subtensor node prunes genesis state, so genesis is read through standard `chain_getBlockHash(0)` JSON-RPC; all finalized block and subnet data use the official typed SDK API.
+
+## D014 — Isolate clean hosted localnet preflight from mutation jobs
+
+**Decision:** Run the pinned official Subtensor image in its own hosted CI job, verify its genesis/finalized-head read through the pinned SDK, and upload that result as a separate artifact. Keep this preflight job read-only and separate from CPU starter integration.
+
+**Reason:** A clean CI environment can prove that its Docker daemon can start the exact runtime and that its RPC identity is reachable without introducing disposable signer material or reporting a successful container start as a completed chain lifecycle.
+
+**Trade-off:** This is only an infrastructure smoke. G0.9 remains open until hosted automation performs and reconciles subnet, participant, service and weight operations using isolated development identities.
