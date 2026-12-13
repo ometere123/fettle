@@ -15,6 +15,7 @@ from pathlib import Path
 
 from fettle import __version__
 from fettle.core.contracts import ContractError, ProjectManifest, open_project_file
+from fettle.evaluation import evaluate_exact_json, parse_json, plan_bounded_weights
 from fettle.sandbox import run_project_tests
 from fettle.workspace import (
     discover_projects,
@@ -221,6 +222,16 @@ def main(argv: list[str] | None = None) -> int:
     studio = sub.add_parser("studio", help="serve the local, loopback-only project editor")
     studio.add_argument("--project", default=None)
     studio.add_argument("--port", type=int, default=0, help="loopback TCP port (default: choose an available port)")
+    evaluation = sub.add_parser("evaluate", help="score a response with a deterministic local policy")
+    evaluation_actions = evaluation.add_subparsers(dest="evaluation_action", required=True)
+    evaluation_compare = evaluation_actions.add_parser("compare", help="compare expected and actual JSON values")
+    evaluation_compare.add_argument("--input", required=True, help="JSON object with expected and actual values, or '-' for stdin")
+    evaluation_compare.add_argument("--json", action="store_true")
+    weights = sub.add_parser("weights", help="create an unsigned, bounded weight plan")
+    weight_actions = weights.add_subparsers(dest="weight_action", required=True)
+    weight_plan = weight_actions.add_parser("plan", help="normalize evaluation scores without submitting to a chain")
+    weight_plan.add_argument("--input", required=True, help="JSON object with scores and max_weight, or '-' for stdin")
+    weight_plan.add_argument("--json", action="store_true")
     starter = sub.add_parser("starter", help="inspect, evaluate or serve a deterministic CPU starter")
     starter_actions = starter.add_subparsers(dest="starter_action", required=True)
     starter_list = starter_actions.add_parser("list", help="list the CPU starters")
@@ -430,6 +441,42 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, ContractError) as exc:
             print(f"Studio could not start: {exc}", file=sys.stderr)
             return 3
+        return 0
+    if args.command == "evaluate":
+        try:
+            raw = sys.stdin.buffer.read(65_537) if args.input == "-" else args.input
+            payload = parse_json(raw)
+            if not isinstance(payload, dict) or set(payload) != {"expected", "actual"}:
+                raise ContractError("evaluation input must contain only expected and actual fields")
+            result = evaluate_exact_json(payload["expected"], payload["actual"])
+        except (OSError, ContractError) as exc:
+            print(f"Evaluation input rejected: {exc}", file=sys.stderr)
+            return 2
+        if args.json:
+            _print_json(result)
+        else:
+            state = "match" if result["matched"] else "mismatch"
+            print(f"{result['policy']}: {state}, score={result['score']}")
+            print(f"Expected digest: {result['expected_digest']}")
+            print(f"Actual digest:   {result['actual_digest']}")
+        return 0
+    if args.command == "weights":
+        try:
+            raw = sys.stdin.buffer.read(65_537) if args.input == "-" else args.input
+            payload = parse_json(raw)
+            if not isinstance(payload, dict) or set(payload) != {"scores", "max_weight"}:
+                raise ContractError("weight input must contain only scores and max_weight fields")
+            result = plan_bounded_weights(payload["scores"], max_weight=payload["max_weight"])
+        except (OSError, ContractError) as exc:
+            print(f"Weight plan rejected: {exc}", file=sys.stderr)
+            return 2
+        if args.json:
+            _print_json(result)
+        else:
+            print(f"{result['policy']}: unsigned plan; sum={result['sum']}; max={result['max_weight']}")
+            for row in result["weights"]:
+                print(f"UID {row['uid']:<5} score={row['score']:<8} weight={row['weight']}")
+            print("Network: not selected; chain operation: not submitted.")
         return 0
     if args.command == "starter":
         if args.starter_action == "list":

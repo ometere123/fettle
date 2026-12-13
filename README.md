@@ -56,6 +56,15 @@ fettle test --project ../my-subnet --allow-project-code --timeout 120
 
 If bubblewrap is unavailable or its preflight fails, tests are blocked without an unsandboxed fallback. This runner currently supports Python `unittest` discovery; it does not run arbitrary shell commands.
 
+The deterministic evaluator compares JSON responses without model calls. Weight planning normalizes positive scores and enforces the caller-supplied cap; the plan is unsigned and never submits a chain operation. The cap must come from current, official subnet hyperparameters before a human uses any plan for a chain operation:
+
+```bash
+fettle evaluate compare --input '{"expected":{"result":"ok"},"actual":{"result":"ok"}}' --json
+fettle weights plan --input '{"scores":{"0":"1","1":"0.5","2":"0.5"},"max_weight":"0.4"}' --json
+```
+
+This current metric is exact JSON match (score 0 or 1); it is a reproducible baseline, not a semantic or model-quality score. The plan labels its network as unselected and its dispatch as not submitted.
+
 The deterministic project and evidence contracts do not require an AI provider, API key or wallet. Chain execution requires Docker and the pinned official localnet image. The runner protocol blocks unattended mainnet writes; Fettle does not yet expose a chain mutation command.
 
 To manage the pinned, loopback-only Subtensor localnet:

@@ -18,6 +18,29 @@ class CliWorkflowTests(unittest.TestCase):
             check=False,
         )
 
+    def test_evaluation_and_weight_planning_cli_do_not_submit(self) -> None:
+        evaluated = self.call(
+            "evaluate", "compare", "--json",
+            "--input", '{"expected":{"result":"ok"},"actual":{"result":"ok"}}',
+        )
+        self.assertEqual(evaluated.returncode, 0, evaluated.stderr)
+        self.assertEqual(json.loads(evaluated.stdout)["score"], "1")
+
+        planned = self.call(
+            "weights", "plan", "--json",
+            "--input", '{"scores":{"0":"1","1":"0.5","2":"0.5"},"max_weight":"0.4"}',
+        )
+        self.assertEqual(planned.returncode, 0, planned.stderr)
+        plan = json.loads(planned.stdout)
+        self.assertEqual(plan["dispatch"], "not-submitted")
+        self.assertEqual([row["weight"] for row in plan["weights"]], [
+            "0.400000000000000000", "0.300000000000000000", "0.300000000000000000",
+        ])
+
+        invalid = self.call("weights", "plan", "--input", '{"scores":{"0":"1"},"max_weight":"1","network":"mainnet"}')
+        self.assertEqual(invalid.returncode, 2)
+        self.assertIn("only scores and max_weight", invalid.stderr)
+
     def test_cli_project_editor_draft_and_portable_export(self) -> None:
         with tempfile.TemporaryDirectory() as parent:
             root = Path(parent) / "real-project"

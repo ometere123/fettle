@@ -20,6 +20,7 @@ from typing import Any
 import bittensor as bt
 
 from fettle.core.contracts import canonical_json
+from fettle.evaluation import evaluate_exact_json, plan_bounded_weights
 from fettle.starters import STARTERS
 
 
@@ -120,6 +121,10 @@ def _run_one(name: str, owner: Any, caller: Any, disallowed: Any, sample: dict[s
             status, response = _request(f"http://127.0.0.1:{port}/v1/run", body=body, headers=headers)
             if status != 200 or response.get("output") != expected_output:
                 raise RuntimeError(f"{name} signed result did not match: status={status}, response={response}")
+            evaluation = evaluate_exact_json(expected_output, response["output"])
+            if evaluation["score"] != "1":
+                raise RuntimeError(f"{name} response did not receive a passing exact-match score")
+            weight_plan = plan_bounded_weights({"1": evaluation["score"]}, max_weight="1")
             service_pid = response.get("server_process_id")
             if not isinstance(service_pid, int) or service_pid != process.pid:
                 raise RuntimeError(f"{name} result did not prove the separate server process")
@@ -185,6 +190,8 @@ def _run_one(name: str, owner: Any, caller: Any, disallowed: Any, sample: dict[s
                 "starter": name,
                 "valid_request_status": status,
                 "output": response["output"],
+                "evaluation": evaluation,
+                "unsigned_weight_plan": weight_plan,
                 "client_pid": os.getpid(),
                 "service_pid": service_pid,
                 "separate_processes": service_pid != os.getpid(),

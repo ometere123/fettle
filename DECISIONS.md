@@ -83,3 +83,11 @@
 **Reason:** The Cloud workspace runs multiple services under a shared UID. A fixed 128-process RLIMIT was below the existing per-UID task count and caused bubblewrap's PID namespace to fail with `EAGAIN`, despite the worker itself needing only bounded subprocess capacity.
 
 **Trade-off:** This is a per-UID ceiling, not a cgroup quota; the worker is allowed up to 128 additional tasks beyond the measured baseline. The worker still has a wall timeout, CPU/address-space/file limits, bounded output and isolated PID/network namespaces.
+
+## D012 — Start evaluation with exact JSON and unsigned bounded plans
+
+**Decision:** Use a transparent exact-JSON-match score with digested expected/actual values, then normalize positive scores proportionally under an explicit maximum weight. Keep score and weight values in exact Decimal/string form, and mark every generated plan `not-submitted` with no network selected.
+
+**Reason:** A reproducible non-AI baseline can be exercised against real starter processes without inventing semantic quality, chain state or Gamma use.
+
+**Trade-off:** Exact match does not measure semantic correctness, and the user-provided cap is not proof of the current subnet maximum. F10 remains incomplete until a fresh official hyperparameter read binds the cap and an actual authorized chain operation is reconciled to state.
