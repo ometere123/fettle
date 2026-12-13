@@ -1,0 +1,66 @@
+{
+  "endpoint": "ws://127.0.0.1:19944",
+  "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+  "limitations": [
+    "Subnet setup only; participant, signed task, weight and native service lifecycle are not yet covered."
+  ],
+  "schema": "fettle-ci-localnet-lifecycle-v1",
+  "sdk": "11.3.11",
+  "stages": [
+    {
+      "name": "chain-identity",
+      "status": "passed"
+    },
+    {
+      "coldkey": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+      "disposable": true,
+      "hotkey": "5DktR8dwzboiiv7QzRxfrKrJqzM7Niftj8i8RVyiupMvcw8L",
+      "name": "identity-provisioned",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 39.346,
+      "finalized_block": 1,
+      "name": "subnet-registration",
+      "netuid": 2,
+      "receipt": {
+        "block_hash": "0x4adc9b7a0f805ac64d2c0b85fe5b8b1240e09236ba2fd522bb715ae1dc74b9ca",
+        "data": {
+          "netuid": 2,
+          "registered_at_block": 1,
+          "registration_mode": "immediate",
+          "registration_price_rao": 1000000000000
+        },
+        "extrinsic_id": "1-0002",
+        "fee_tao": 0.001731779,
+        "message": "Subnet 2 registered.",
+        "success": true
+      },
+      "status": "passed"
+    },
+    {
+      "active": true,
+      "elapsed_seconds": 48.081,
+      "finalized_block": 4,
+      "name": "subnet-activation",
+      "netuid": 2,
+      "receipt": {
+        "block_hash": "0x2018a5c67ad73eb8c67908a54a24da476be85ffa54a3b6b7187536bde95f22a0",
+        "extrinsic_id": "4-0002",
+        "fee_tao": 0.000172344,
+        "message": "Success",
+        "success": true
+      },
+      "start_schedule": {
+        "current_block": 3,
+        "earliest_start_block": 1,
+        "netuid": 2,
+        "registered_at": 1,
+        "start_call_delay": 0
+      },
+      "status": "passed"
+    }
+  ],
+  "start_finalized_block": 0,
+  "status": "partial"
+}

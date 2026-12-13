@@ -45,10 +45,15 @@ jobs:
       - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0, node24
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@49933edd5288caeca8642d1e84afbd3f7d682002 # v4.4.0
+        with:
+          node-version: '24'
       - name: Install Fettle and the pinned Bittensor SDK
         run: python -m pip install '.[bittensor]'
       - name: Run three signed CPU starter processes
         run: python scripts/check-starters.py
+      - name: Verify generated consumer with signed HTTP
+        run: python -m unittest tests.unit.test_relay_consumer -v
       - name: Upload starter integration evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, node24
         with:
@@ -67,15 +72,31 @@ jobs:
           python-version: "3.12"
       - name: Install Fettle and pinned Bittensor SDK
         run: python -m pip install '.[bittensor]'
-      - name: Start the pinned official Subtensor localnet
-        run: scripts/localnet.sh start
+      - name: Start the pinned official Subtensor localnet on an isolated network
+        run: |
+          docker network create fettle-ci-isolated
+          docker run -d --name fettle-ci-localnet --network fettle-ci-isolated \
+            -p 127.0.0.1:9944:9944 \
+            ghcr.io/raofoundation/subtensor-localnet@sha256:6199daa887c28a3fcbc6524ba4e34a714ab9c0c9e181d1da90eca97c2f27cd9e False --no-purge
+          for attempt in $(seq 1 90); do
+            if curl -sf --max-time 2 -H 'content-type: application/json' --data '{"id":1,"jsonrpc":"2.0","method":"system_health","params":[]}' http://127.0.0.1:9944 >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          echo 'Localnet did not become ready in 180 seconds' >&2
+          exit 1
       - name: Read localnet identity through the official SDK
         run: python scripts/check-localnet-smoke.py
+      - name: Register and activate a disposable subnet
+        env:
+          FETTLE_CI_DISPOSABLE_CHAIN: 'yes'
+        run: python scripts/ci-localnet-bootstrap.py
       - name: Upload localnet preflight evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, node24
         with:
           name: fettle-localnet-preflight-${{ github.sha }}
-          path: evidence/integration/localnet-ci-smoke.json
+          path: |
+            evidence/integration/localnet-ci-smoke.json
+            evidence/integration/localnet-ci-lifecycle.json
           if-no-files-found: ignore
           retention-days: 14
