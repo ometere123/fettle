@@ -1,0 +1,32 @@
+{
+  "after": {
+    "effective_blocks": 500,
+    "factor_milli": 50000,
+    "tempo": 10
+  },
+  "before": {
+    "effective_blocks": 138,
+    "factor_milli": 13889
+  },
+  "endpoint": "ws://127.0.0.1:59944",
+  "finalized_block": 556,
+  "genesis_hash": "0x1a70db37ff11e2bfb890a3a3d2ca2cc4d64713fed13a59887cc36958920f2716",
+  "limitations": [
+    "Development root setting on disposable fastnet; not production guidance.",
+    "Receipt and state readback checked; nested sudo event not independently decoded.",
+    "No weight transaction was submitted in this probe."
+  ],
+  "maximum_factor_milli": 50000,
+  "netuid": 2,
+  "network_scope": "isolated-disposable-localnet-fast",
+  "receipt": {
+    "block_hash": "0x828a8eae213d41c44334c9e179410f5f393f6a93825b817ac79f450751e72913",
+    "extrinsic_id": "556-0002",
+    "fee_tao": 0.0,
+    "message": "Success",
+    "success": true
+  },
+  "requested_factor_milli": 50000,
+  "schema": "fettle-fast-activity-cutoff-probe-v1",
+  "sudo_public_key": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY"
+}

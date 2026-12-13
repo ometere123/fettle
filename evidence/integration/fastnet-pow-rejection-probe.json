@@ -1,0 +1,18 @@
+{
+  "endpoint": "ws://127.0.0.1:59944",
+  "error": "{'success': False, 'message': 'The node rejected the extrinsic as a bad request (unclassified validity failure).', 'error': {'message': 'The node rejected the extrinsic as a bad request (unclassified validity failure).', 'name': 'BadRequest', 'code': 'invalid_argument', 'remediation': 'the node reje",
+  "error_type": "AssertionError",
+  "genesis_hash": "0x1a70db37ff11e2bfb890a3a3d2ca2cc4d64713fed13a59887cc36958920f2716",
+  "limitations": [
+    "Disposable fast localnet only; not public network or commit-reveal."
+  ],
+  "stages": [
+    {
+      "activity_cutoff": 500,
+      "commit_reveal_enabled": false,
+      "finalized_block": 607,
+      "stage": "existing-disposable-config"
+    }
+  ],
+  "status": "failed"
+}
