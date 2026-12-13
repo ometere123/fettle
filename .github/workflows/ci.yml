@@ -74,7 +74,7 @@ jobs:
         run: python -m pip install '.[bittensor]'
       - name: Start the pinned official Subtensor localnet on an isolated network
         run: |
-          docker network create --internal fettle-ci-isolated
+          docker network create fettle-ci-isolated
           docker run -d --name fettle-ci-localnet --network fettle-ci-isolated \
             -p 127.0.0.1:9944:9944 \
             ghcr.io/raofoundation/subtensor-localnet@sha256:6199daa887c28a3fcbc6524ba4e34a714ab9c0c9e181d1da90eca97c2f27cd9e False --no-purge
@@ -83,6 +83,8 @@ jobs:
             sleep 2
           done
           echo 'Localnet did not become ready in 180 seconds' >&2
+          docker inspect fettle-ci-localnet --format 'state={{.State.Status}} exit={{.State.ExitCode}}'
+          docker logs --tail 100 fettle-ci-localnet
           exit 1
       - name: Read localnet identity through the official SDK
         run: python scripts/check-localnet-smoke.py
