@@ -1,10 +1,13 @@
 {
   "endpoint": "ws://127.0.0.1:59944",
-  "error": "{'success': False, 'message': 'The node rejected the extrinsic as a bad request (unclassified validity failure).', 'error': {'message': 'The node rejected the extrinsic as a bad request (unclassified validity failure).', 'name': 'BadRequest', 'code': 'invalid_argument', 'remediation': 'the node reje",
+  "error": "SDK returned success=false with BadRequest / invalid_argument; the node reported an unclassified validity failure.",
   "error_type": "AssertionError",
   "genesis_hash": "0x1a70db37ff11e2bfb890a3a3d2ca2cc4d64713fed13a59887cc36958920f2716",
   "limitations": [
-    "Disposable fast localnet only; not public network or commit-reveal."
+    "Disposable fast localnet only; not public network or commit-reveal.",
+    "The disposable hotkey was not retained before the attempted registration, so this record cannot independently reconcile that identity after its temporary wallet was removed.",
+    "Proof expiry is a hypothesis only; no root cause was established.",
+    "No Fettle weight preview or submission happened in this run."
   ],
   "stages": [
     {
