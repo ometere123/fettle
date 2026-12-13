@@ -1,0 +1,26 @@
+{
+  "status": "verified-localnet",
+  "network": "slow-block pinned localnet",
+  "endpoint": "ws://127.0.0.1:9944",
+  "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+  "extrinsic_id": "384-0002",
+  "included_block": 384,
+  "included_block_hash": "0xa287a3ecaf2addb4651c56b5237bf878edec49ec6b05329e87cf8dcfb6f179fb",
+  "finalized_snapshot_block": 384,
+  "finalized_weight_rows": {
+    "2": {
+      "1": 1.0
+    }
+  },
+  "pending_weight_commits": {},
+  "validator_uid": 2,
+  "validator_permit": true,
+  "blocks_since_update_after_submit": 0,
+  "commit_reveal_weights_enabled": false,
+  "fee_tao": 0.0,
+  "gamma_used": false,
+  "wallet_accessed": true,
+  "private_key_material_in_evidence": false,
+  "readback_sdk": "bittensor==11.3.11",
+  "included_block_timestamp": "2026-12-13T03:07:12Z"
+}

@@ -1,0 +1,27 @@
+{
+  "network": "slow-block pinned localnet",
+  "endpoint": "ws://127.0.0.1:9944",
+  "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+  "epoch": {
+    "netuid": 2,
+    "tempo": 360,
+    "epoch_index": 1,
+    "last_epoch_block": 363,
+    "finalized_snapshot_block": 380,
+    "finalized_snapshot_hash": "0xcf8d3e313a8d09a199b73a22efa94fd624285da948d9b1c31d26f018efdf01a7"
+  },
+  "validator_permit_by_uid": [true, false, true],
+  "active_by_uid": [true, true, true],
+  "validator_uid": 2,
+  "validator_permit": true,
+  "validator_total_stake": "288.741550408α₂",
+  "weights_rate_limit": 100,
+  "blocks_since_last_update": 367,
+  "rate_window_cleared": true,
+  "commit_reveal_weights_enabled": false,
+  "weights_before_submit": {},
+  "pending_weight_commits_before_submit": {},
+  "sdk": "bittensor==11.3.11",
+  "wallet_accessed": false,
+  "chain_write": false
+}

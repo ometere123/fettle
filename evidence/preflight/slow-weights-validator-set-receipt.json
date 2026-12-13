@@ -1,0 +1,19 @@
+{
+  "success": true,
+  "message": "Success",
+  "block_hash": "0xa287a3ecaf2addb4651c56b5237bf878edec49ec6b05329e87cf8dcfb6f179fb",
+  "extrinsic_id": "384-0002",
+  "fee_tao": 0.0,
+  "network": "local",
+  "endpoint": "ws://127.0.0.1:9944",
+  "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+  "validator_uid": 2,
+  "target_uid": 1,
+  "target_weight": 1.0,
+  "mechanism": 0,
+  "commit_reveal": false,
+  "gamma_used": false,
+  "command": "btcli --network local --fallback-endpoints none --wallet-path .runtime/wallets --wallet local-validator --wallet-hotkey validator weights set --netuid 2 --uids 1 --weights 1.0 --no-mev-shield --yes --json",
+  "wallet_material": "disposable localnet development wallet; no key material included",
+  "block_timestamp": "2026-12-13T03:07:12Z"
+}

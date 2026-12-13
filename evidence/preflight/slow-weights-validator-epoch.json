@@ -1,0 +1,10 @@
+{
+  "elapsed_seconds": 3532.1,
+  "finalized_block": 360,
+  "finalized_hash": "0x23539c16a682e3fc5ae5867feec3083025dbcb57f6d28811c71dd1f4376bae20",
+  "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+  "network": "slow-block pinned localnet",
+  "observed_at": "2026-12-13T03:01:18Z",
+  "status": "passed",
+  "target_block": 360
+}
