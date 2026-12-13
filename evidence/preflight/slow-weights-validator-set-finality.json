@@ -12,6 +12,13 @@
       "1": 1.0
     }
   },
+  "later_finalized_snapshot_block": 407,
+  "later_finalized_weight_rows": {
+    "2": {
+      "1": 1.0
+    }
+  },
+  "later_pending_weight_commits": {},
   "pending_weight_commits": {},
   "validator_uid": 2,
   "validator_permit": true,
