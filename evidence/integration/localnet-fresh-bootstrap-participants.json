@@ -1,0 +1,121 @@
+{
+  "endpoint": "ws://127.0.0.1:29944",
+  "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+  "limitations": [
+    "Participant stake and validator permission, signed task, weight and native service lifecycle are not yet covered."
+  ],
+  "schema": "fettle-ci-localnet-lifecycle-v1",
+  "sdk": "11.3.11",
+  "stages": [
+    {
+      "name": "chain-identity",
+      "status": "passed"
+    },
+    {
+      "coldkey": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+      "disposable": true,
+      "hotkey": "5FnVD5CFBSC9zGUGEMCsLe3haDZNzMgEfxmHq1Zo7nbsWEEa",
+      "name": "identity-provisioned",
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 44.48,
+      "finalized_block": 2,
+      "name": "subnet-registration",
+      "netuid": 2,
+      "receipt": {
+        "block_hash": "0x68a634cfc15e9f117066888900799102505aa1f7f987af342457dd194918f568",
+        "data": {
+          "netuid": 2,
+          "registered_at_block": 2,
+          "registration_mode": "immediate",
+          "registration_price_rao": 1000000000000
+        },
+        "extrinsic_id": "2-0002",
+        "fee_tao": 0.001731779,
+        "message": "Subnet 2 registered.",
+        "success": true
+      },
+      "status": "passed"
+    },
+    {
+      "active": true,
+      "elapsed_seconds": 48.055,
+      "finalized_block": 5,
+      "name": "subnet-activation",
+      "netuid": 2,
+      "receipt": {
+        "block_hash": "0xa2bae3dfe3fc27cf1aecf48fd5a54c20dac440b8f76a0c116a905d5a3bdf01df",
+        "extrinsic_id": "5-0002",
+        "fee_tao": 0.000172344,
+        "message": "Success",
+        "success": true
+      },
+      "start_schedule": {
+        "current_block": 4,
+        "earliest_start_block": 2,
+        "netuid": 2,
+        "registered_at": 2,
+        "start_call_delay": 0
+      },
+      "status": "passed"
+    },
+    {
+      "finalized_block": 8,
+      "name": "pow-registration-enabled",
+      "netuid": 2,
+      "receipt": {
+        "block_hash": "0x290eb3a0bd0e6f58fd97cbd011067a0de429830d95f7fcc6e80fa13cfc3764b4",
+        "extrinsic_id": "8-0002",
+        "fee_tao": 6.1322e-05,
+        "message": "Success",
+        "success": true
+      },
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 48.072,
+      "finalized_block": 11,
+      "name": "participant-registration",
+      "netuid": 2,
+      "participant": {
+        "coldkey": "5CFWy4f9kydHeuAEeq6LQcGnu4HJzKuL7hQkXTrAMMyhtNk3",
+        "hotkey": "5FLkyoQrbXjS3Cn6TZUh6JiEUPofZbLNLWTVxQJuKNspARTh",
+        "role": "miner",
+        "uid": 1,
+        "validator_permit": false
+      },
+      "receipt": {
+        "block_hash": "0xad4cff1611019d093ab133bd4002777d819b6a248f34d9fd804f5cd6114bac56",
+        "extrinsic_id": "11-0002",
+        "fee_tao": 0.0,
+        "message": "Success",
+        "success": true
+      },
+      "status": "passed"
+    },
+    {
+      "elapsed_seconds": 48.053,
+      "finalized_block": 14,
+      "name": "participant-registration",
+      "netuid": 2,
+      "participant": {
+        "coldkey": "5GRBjQEtdPpsBk1NaMEK3r1j9dxY3JXvt8WYoYAboirGd2TA",
+        "hotkey": "5CtKSm4LaVPLRy7RUy6mxHBr61yYvXsMbvicE1JvHDUhWo4t",
+        "role": "validator",
+        "uid": 2,
+        "validator_permit": false
+      },
+      "receipt": {
+        "block_hash": "0x6ba84503ca294ace77db3aa9dc2cb66a69fdadd51d115504b7256b3eba0e9562",
+        "extrinsic_id": "14-0002",
+        "fee_tao": 0.0,
+        "message": "Success",
+        "success": true
+      },
+      "status": "passed"
+    }
+  ],
+  "start_finalized_block": 0,
+  "status": "partial"
+}
