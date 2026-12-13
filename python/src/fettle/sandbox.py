@@ -7,6 +7,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import time
 from dataclasses import dataclass
@@ -95,12 +96,29 @@ def _sandbox_command(root: Path) -> tuple[list[str], str]:
         "--setenv", "PYTHONUNBUFFERED", "1",
     ))
     resolved_python = Path(sys.executable).resolve(strict=True)
+    resolved_base_prefix = Path(sys.base_prefix).resolve(strict=True)
     try:
-        relative_python = resolved_python.relative_to(Path(sys.base_prefix).resolve(strict=True))
+        relative_python = resolved_python.relative_to(resolved_base_prefix)
     except ValueError as exc:
         raise ContractError("project tests are blocked: Python runtime is outside its declared base prefix") from exc
     command.extend(("--ro-bind", sys.base_prefix, "/fettle-base"))
     python_path = "/fettle-base/" + relative_python.as_posix()
+    library_dirs: list[str] = []
+    configured_library_dir = sysconfig.get_config_var("LIBDIR")
+    candidates = [Path(configured_library_dir)] if configured_library_dir else []
+    candidates.append(resolved_base_prefix / "lib")
+    for candidate in candidates:
+        if not candidate.is_dir():
+            continue
+        try:
+            relative_library_dir = candidate.resolve(strict=True).relative_to(resolved_base_prefix)
+        except (OSError, ValueError):
+            continue
+        sandbox_library_dir = "/fettle-base/" + relative_library_dir.as_posix()
+        if sandbox_library_dir not in library_dirs:
+            library_dirs.append(sandbox_library_dir)
+    if library_dirs:
+        command.extend(("--setenv", "LD_LIBRARY_PATH", os.pathsep.join(library_dirs)))
     extra_paths = ["/fettle-project/python/src"]
     if (root / "src").is_dir():
         extra_paths.insert(0, "/fettle-project/src")

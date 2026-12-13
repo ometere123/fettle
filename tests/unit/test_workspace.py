@@ -127,7 +127,8 @@ class WorkspaceTests(unittest.TestCase):
                 "  self.assertFalse(Path('/workspace/.env').exists())\n"
                 "  self.assertFalse(Path('/workspace/.runtime').exists())\n"
                 "  with self.assertRaises(OSError): Path('/fettle-project/fettle.project.json').write_text('overwrite')\n"
-                "  self.assertNotIn('OPENAI_API_KEY', os.environ)\n",
+                "  self.assertNotIn('OPENAI_API_KEY', os.environ)\n"
+                "  self.assertTrue(all(p == '/fettle-base' or p.startswith('/fettle-base/') for p in os.environ.get('LD_LIBRARY_PATH', '').split(':') if p))\n",
                 encoding="utf-8",
             )
             with self.assertRaisesRegex(ContractError, "review the files"):
