@@ -81,22 +81,18 @@ fettle weights chain-plan --project ../my-subnet --netuid 2 --input '{"scores":{
 
 Local binding rejects non-loopback endpoints, non-local projects and a changed genesis. The chain plan records its finalized block/hash, parameter digest and project manifest digest. It does not access a wallet, spend Gamma or submit weights. Testnet and mainnet chain-plan reads are not enabled by this command yet.
 
-`apply-local` adds a two-step, local-only path through the official SDK. The first invocation quotes the SDK operation under a 0-TAO policy, identifies the local chain and prints a review digest plus an expiry epoch without loading a private key. The approval expires after five minutes. After reviewing the chain, netuid, weights, signer names and fee quote, repeat the exact command with both `--confirm-digest sha256:...` and `--confirm-expires-at <epoch>`. The digest covers the expiry; stale or changed plans fail closed. Fettle submits once without retries, waits for finality, then reads the signing hotkey's applied weights and pending commits. If the process loses the RPC response, it reports an unknown outcome and instructs you to read chain state before retrying.
+`apply-local` can display a local SDK quote and review digest without loading a private key. **Dispatch is temporarily blocked:** a security review identified that a loopback endpoint can proxy a public chain, and the approval digest lacked durable replay protection. Owned-chain verification and one-time approvals are being implemented before signing is re-enabled. Existing local receipts remain historical evidence.
 
 ```bash
 fettle weights apply-local --project ../my-subnet --netuid 2 \
   --input '{"scores":{"1":"1"}}' --wallet localnet-alice --hotkey owner \
   --wallet-path .runtime/wallets --json
-# Review the approval_digest and operation details in the output, then:
-fettle weights apply-local --project ../my-subnet --netuid 2 \
-  --input '{"scores":{"1":"1"}}' --wallet localnet-alice --hotkey owner \
-  --wallet-path .runtime/wallets --confirm-digest sha256:... \
-  --confirm-expires-at <epoch> --json
+# Confirmation currently returns a blocked error before accessing the wallet.
 ```
 
-The command accepts loopback localnet projects only, requires the pinned SDK and a zero-fee quote, and does not expose remote-network or Gamma operations. The wallet path is local and never included in the review output. This command does not support commit/reveal yet; the result is either applied direct weights, a pending on-chain commit, or an explicit unreconciled state.
+The preview requires the pinned SDK and a zero-fee quote. The wallet path is local and is not included in the review output. Commit/reveal is not supported.
 
-The deterministic project and evidence contracts do not require an AI provider, API key or wallet. Chain execution requires Docker and the pinned official localnet image. The runner protocol blocks unattended mainnet writes; the only current mutation command is gated to a human-approved, zero-fee loopback localnet operation.
+The deterministic project and evidence contracts do not require an AI provider, API key or wallet. Chain execution requires Docker and the pinned official localnet image. The runner protocol blocks unattended mainnet writes; the weight mutation command is currently blocked pending the security work above.
 
 To manage the pinned, loopback-only Subtensor localnet:
 
