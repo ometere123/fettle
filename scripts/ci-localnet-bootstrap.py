@@ -26,7 +26,7 @@ def main() -> int:
     validate_local_endpoint(ENDPOINT)
     report = {'schema': 'fettle-ci-localnet-lifecycle-v1', 'status': 'in-progress',
               'endpoint': ENDPOINT, 'sdk': bt.__version__, 'stages': [],
-              'limitations': ['Subnet setup only; participant, signed task, weight and native service lifecycle are not yet covered.']}
+              'limitations': ['Participant stake and validator permission, signed task, weight and native service lifecycle are not yet covered.']}
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     def save() -> None:
         OUTPUT.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n', encoding='utf-8')
@@ -99,6 +99,62 @@ def main() -> int:
             stage('subnet-activation', status='passed', netuid=netuid, receipt=receipt,
                   finalized_block=finalized, start_schedule=schedule,
                   elapsed_seconds=round(time.monotonic()-started, 3), active=True)
+
+            # The pinned SDK requires shielding for burn registration. The
+            # localnet can instead enable the official no-burn PoW path.
+            # Execute once and reconcile before creating participant proofs.
+            intent = bt.SetHyperparameter(netuid=netuid, name='network_pow_registration_allowed', value=1)
+            policy = bt.Policy(max_fee_tao='0.01', allowed_netuids=[netuid])
+            plan = client.plan(intent, owner, policy=policy, shielded=False)
+            if not plan.ok:
+                raise RuntimeError('SDK rejected PoW registration enablement')
+            receipt = client.execute(intent, owner, policy=policy, retries=0,
+                                     wait_for_finalization=True, shielded=False).to_dict()
+            if not receipt.get('success'):
+                raise RuntimeError('PoW registration enablement rejected')
+            block = int(receipt['extrinsic_id'].split('-', 1)[0])
+            if client.finalized_block < block or client.block_info(block).hash != receipt['block_hash']:
+                raise RuntimeError('PoW enablement could not be reconciled to finality')
+            stage('pow-registration-enabled', status='passed', netuid=netuid, receipt=receipt,
+                  finalized_block=client.finalized_block)
+
+            registered = []
+            for role in ('miner', 'validator'):
+                participant = bt.wallet(name=role, hotkey=role, path=wallet_dir)
+                participant.create_new_coldkey(use_password=False, suppress=True)
+                participant.create_new_hotkey(use_password=False, suppress=True)
+                hotkey = participant.hotkey.ss58_address
+                coldkey = participant.coldkeypub.ss58_address
+                if coldkey == owner.coldkeypub.ss58_address or any(
+                    coldkey == row['coldkey'] or hotkey == row['hotkey'] for row in registered
+                ):
+                    raise RuntimeError('participant identities must be independent')
+                started = time.monotonic()
+                intent = client.mine_pow_registration(netuid, hotkey, coldkey,
+                                                      workers=2, max_seconds=90, backend='cpu')
+                policy = bt.Policy(max_fee_tao='0', max_spend_tao='0', allowed_netuids=[netuid])
+                plan = client.plan(intent, participant, policy=policy, shielded=False)
+                if not plan.ok or plan.fee is None or plan.fee.tao != 0:
+                    raise RuntimeError('SDK rejected the zero-fee PoW registration plan')
+                receipt = client.execute(intent, participant, policy=policy, retries=0,
+                                         wait_for_finalization=True, shielded=False).to_dict()
+                if not receipt.get('success') or receipt.get('fee_tao') != 0:
+                    raise RuntimeError('zero-fee participant registration failed')
+                block = int(receipt['extrinsic_id'].split('-', 1)[0])
+                finalized = client.finalized_block
+                if finalized < block or client.block_info(block).hash != receipt['block_hash']:
+                    raise RuntimeError('participant receipt could not be reconciled to finality')
+                neurons = client.at(block=finalized).neurons.neurons(netuid, lite=True)
+                matches = [neuron for neuron in neurons if str(neuron.hotkey) == hotkey]
+                if len(matches) != 1 or str(matches[0].coldkey) != coldkey:
+                    raise RuntimeError('participant registration missing from finalized metagraph')
+                neuron = matches[0]
+                observed = {'role': role, 'coldkey': coldkey, 'hotkey': hotkey,
+                            'uid': int(neuron.uid), 'validator_permit': bool(neuron.validator_permit)}
+                registered.append(observed)
+                stage('participant-registration', status='passed', netuid=netuid, participant=observed,
+                      receipt=receipt, finalized_block=finalized,
+                      elapsed_seconds=round(time.monotonic()-started, 3))
         report['status'] = 'partial'
         save()
         print(json.dumps({'status': report['status'], 'genesis_hash': genesis, 'netuid': netuid,

@@ -1,0 +1,68 @@
+{
+  "burn_probe": {
+    "carrier_extrinsic_id": "15-0002",
+    "carrier_fee_tao": 0.000113298,
+    "error": "ShieldInnerExpired",
+    "hotkey": "5DPA14dHGeM9JCf8eVB9obNKL99UVPKChfasnq9gkubm8494",
+    "hotkey_present_in_finalized_metagraph": false,
+    "inner_included_before_era_expiry": false,
+    "retried": false,
+    "status": "failed"
+  },
+  "endpoint": "ws://127.0.0.1:19944",
+  "finalized_block": 28,
+  "finalized_block_hash": "0x9c2b4eff2ba7a03352b98cf7b7b5f3e6f5ea75370a67577fc5648790206a3c81",
+  "genesis_hash": "0xd8e07f1f2e7d154389b305d62cce0021491fbc2235614a6c81d282d6418ffa77",
+  "limitations": [
+    "Isolated local probe only; not yet hosted CI. Participant stake and validator permits not established.",
+    "Two PoW identities used fresh disposable keys after an unrelated burn registration expired.",
+    "This probe followed setup on the same isolated genesis but is not a full lifecycle reproduction."
+  ],
+  "metagraph": [
+    {
+      "coldkey": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+      "hotkey": "5DktR8dwzboiiv7QzRxfrKrJqzM7Niftj8i8RVyiupMvcw8L",
+      "uid": 0,
+      "validator_permit": false
+    },
+    {
+      "coldkey": "5DLgfG2sy4TXHT1pGLoSAo6So2JTxLAYURAWEK7JEhwYH1gu",
+      "hotkey": "5Gmy57dGn8rVLF9wYu9jQUntitktgubs4ztQ4UKLvhGWsuMj",
+      "uid": 1,
+      "validator_permit": false
+    },
+    {
+      "coldkey": "5ED9L53HM6dFvBFCZjcjWaLbEx7B83FQD1daDWc2krfFN5gC",
+      "hotkey": "5EhaNBVWPi1j2T3kMzEgxHGEX2zn8JfVYc4hmbp8QFHaRmaU",
+      "uid": 2,
+      "validator_permit": false
+    }
+  ],
+  "netuid": 2,
+  "observed_at_utc": "2026-12-13T04:28:18.965451+00:00",
+  "receipts": [
+    {
+      "block_hash": "0x89818f1b2fbbaeeafbf8fd7afddb8d041bae303b7e49208d068670fccc8821dc",
+      "extrinsic_id": "18-0002",
+      "fee_tao": 6.1322e-05,
+      "stage": "enable-pow",
+      "success": true
+    },
+    {
+      "block_hash": "0x13fd8f13636be135ffba6a8e8499bdb3a546c82d262f5c85ab7debf4283aabd2",
+      "extrinsic_id": "22-0002",
+      "fee_tao": 0.0,
+      "stage": "miner-pow",
+      "success": true
+    },
+    {
+      "block_hash": "0x7b5d0061703c6e5c541f8ef09e73982849794e9171f99d2baf8b1e099a0de5d7",
+      "extrinsic_id": "25-0002",
+      "fee_tao": 0.0,
+      "stage": "validator-pow",
+      "success": true
+    }
+  ],
+  "schema": "fettle-pow-participant-probe-v1",
+  "sdk": "11.3.11"
+}
