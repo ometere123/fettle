@@ -116,3 +116,5 @@ Network operations are network-scoped and evidence distinguishes observed, repro
 ## Product scope
 
 All three levels remain in scope. The full feature matrix is tracked in [PROGRESS.md](PROGRESS.md). Third-party SDK, localnet, wallet and service behavior remains conditional on verification against current official sources and a real runtime. Review the supplied product and implementation contracts before making product-scope changes.
+
+For the current engineering checkpoint and next executable task, see [CONTINUATION.md](CONTINUATION.md).

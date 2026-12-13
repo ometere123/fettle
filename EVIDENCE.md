@@ -258,3 +258,12 @@ Evidence records observations and their limits; artifacts are not claims of inde
 - **Results:** `python-core` passed 47 unit/workspace/sandbox tests, Studio API checks and CLI smoke without installing the optional SDK. `starter-signed-http` passed the three separate CPU starter processes. `localnet-preflight` started the pinned official localnet and read genesis identity through SDK v11.3.11.
 - **Artifacts:** localnet preflight ID `16654089345` and signed CPU starter ID `16655170543`, each retained for 14 days. Public [workflow run and logs](https://github.com/ometere123/fettle/actions/runs/49063452104).
 - **Limit:** as in E029, hosted Subtensor is a read-only preflight; it did not set up a subnet, identities, signed chain-backed HTTP, weights or native services. G0.9 remains in progress (B007).
+
+
+## E031 — CI on the reviewed main commit
+
+GitHub Actions run [49063624835](https://github.com/ometere123/fettle/actions/runs/49063624835) passed on exact commit `ad162ddc7f79936371d79bcfbdd8611e91240145`: 47 core tests, Studio API checks, three signed CPU starters, and a pinned localnet startup/genesis read. Localnet lifecycle remains unverified in hosted CI. Artifacts: localnet `16654758157`, starters `16654264860`.
+
+## E032 — Cyclic graph impact regression
+
+Commit `f6278c3` fixes cyclic graph walks returning an originally changed node as its own dependent. The regression covers a cycle and multiple changed nodes; `PYTHONPATH=python/src python -m unittest discover -s tests -v` passed 48 tests locally. This is a graph contract correction, not implementation of project dependency analysis or qualification invalidation. Hosted CI for this change is pending.
