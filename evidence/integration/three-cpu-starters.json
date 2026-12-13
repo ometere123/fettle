@@ -1,14 +1,21 @@
 {
   "gamma_used": false,
   "network_operations": 0,
-  "observed_at": "2026-12-13T02:04:37Z",
+  "observed_at": "2026-12-13T02:24:17Z",
   "private_key_material_saved": false,
-  "project_revision": "50c320d78d97d07815e2755475545ba9d0fd52c0",
+  "project_revision": "7556362e16904fa57755344a28210f012679f51b",
   "sdk": "bittensor==11.3.11",
   "signature_scheme": "btauth/1 sr25519",
   "starters": [
     {
-      "client_pid": 156053,
+      "client_pid": 168455,
+      "evaluation": {
+        "actual_digest": "sha256:b879dc96cc85808cbf6da2c684c37c623bedc1af6c325657678e507d66d811c8",
+        "expected_digest": "sha256:b879dc96cc85808cbf6da2c684c37c623bedc1af6c325657678e507d66d811c8",
+        "matched": true,
+        "policy": "exact-json-match-v1",
+        "score": "1"
+      },
       "negative_cases": {
         "invalid_signature": {
           "actual_status": 401,
@@ -65,12 +72,33 @@
         "text": "FETTLE CPU"
       },
       "separate_processes": true,
-      "service_pid": 156109,
+      "service_pid": 168490,
       "starter": "transform",
+      "unsigned_weight_plan": {
+        "dispatch": "not-submitted",
+        "max_weight": "1",
+        "network_scope": "not-selected",
+        "policy": "bounded-proportional-v1",
+        "sum": "1.000000000000000000",
+        "weights": [
+          {
+            "score": "1",
+            "uid": 1,
+            "weight": "1.000000000000000000"
+          }
+        ]
+      },
       "valid_request_status": 200
     },
     {
-      "client_pid": 156053,
+      "client_pid": 168455,
+      "evaluation": {
+        "actual_digest": "sha256:a46a657242adc936817d42a5aac743350700112c89f710c8651dc44138216fb0",
+        "expected_digest": "sha256:a46a657242adc936817d42a5aac743350700112c89f710c8651dc44138216fb0",
+        "matched": true,
+        "policy": "exact-json-match-v1",
+        "score": "1"
+      },
       "negative_cases": {
         "invalid_signature": {
           "actual_status": 401,
@@ -140,12 +168,33 @@
         "scoring": "query-token-overlap-v1"
       },
       "separate_processes": true,
-      "service_pid": 156133,
+      "service_pid": 168509,
       "starter": "retrieve",
+      "unsigned_weight_plan": {
+        "dispatch": "not-submitted",
+        "max_weight": "1",
+        "network_scope": "not-selected",
+        "policy": "bounded-proportional-v1",
+        "sum": "1.000000000000000000",
+        "weights": [
+          {
+            "score": "1",
+            "uid": 1,
+            "weight": "1.000000000000000000"
+          }
+        ]
+      },
       "valid_request_status": 200
     },
     {
-      "client_pid": 156053,
+      "client_pid": 168455,
+      "evaluation": {
+        "actual_digest": "sha256:e18cb5958b971b0b02edbf3bb54ef0934cfc82315bc3af37f215789468c417fb",
+        "expected_digest": "sha256:e18cb5958b971b0b02edbf3bb54ef0934cfc82315bc3af37f215789468c417fb",
+        "matched": true,
+        "policy": "exact-json-match-v1",
+        "score": "1"
+      },
       "negative_cases": {
         "invalid_signature": {
           "actual_status": 401,
@@ -206,8 +255,22 @@
         "policy": "fettle-rule-classifier-v1"
       },
       "separate_processes": true,
-      "service_pid": 156162,
+      "service_pid": 168523,
       "starter": "classify",
+      "unsigned_weight_plan": {
+        "dispatch": "not-submitted",
+        "max_weight": "1",
+        "network_scope": "not-selected",
+        "policy": "bounded-proportional-v1",
+        "sum": "1.000000000000000000",
+        "weights": [
+          {
+            "score": "1",
+            "uid": 1,
+            "weight": "1.000000000000000000"
+          }
+        ]
+      },
       "valid_request_status": 200
     }
   ],

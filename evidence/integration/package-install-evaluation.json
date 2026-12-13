@@ -1,0 +1,19 @@
+{
+  "evaluation_score_without_sdk": "1",
+  "install_used_dependencies": false,
+  "installed_to_isolated_target": true,
+  "missing_sdk_remediation_clear": true,
+  "network_operations": 0,
+  "project_revision": "7556362e16904fa57755344a28210f012679f51b",
+  "signed_serve_without_sdk_exit_code": 3,
+  "starter_list_without_sdk": [
+    "transform",
+    "retrieve",
+    "classify"
+  ],
+  "status": "passed",
+  "studio_assets_present": true,
+  "weight_plan_dispatch_without_sdk": "not-submitted",
+  "wheel": "fettle_devos-0.1.0.dev0-py3-none-any.whl",
+  "wheel_sha256": "66a0cbf3ad60bc39f8c59462b253fdc88aecf6069e78a7aba9fd2887a7da27fd"
+}
