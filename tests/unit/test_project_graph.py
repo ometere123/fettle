@@ -89,6 +89,28 @@ class ProjectGraphTests(unittest.TestCase):
         with self.assertRaisesRegex(ContractError, "bundle project"):
             capture_qualification(self.root, self.bundle)
 
+    def test_failed_required_check_never_qualifies(self) -> None:
+        manifest = json.loads((self.bundle / "manifest.json").read_text())
+        failed_bundle = Path(self.tmp.name) / "failed-bundle"
+        export_bundle(failed_bundle, manifest,
+                      [Check("unit", CheckStatus.FAILED, True, "unittest", ("artifacts/results.txt",))],
+                      evidence_artifacts={"artifacts/results.txt": b"failure"})
+        snapshot = capture_qualification(self.root, failed_bundle)
+        assessment = assess_qualification(self.root, failed_bundle, snapshot)
+        self.assertEqual(assessment["status"], "stale")
+        self.assertFalse(assessment["evidence_current"])
+        self.assertFalse(assessment["release_qualified"])
+
+    def test_unmapped_source_change_needs_dependency_review(self) -> None:
+        (self.root / "src/extra.py").write_text("x = 1\n")
+        self.graph["nodes"].append(node("extra", "source", path="src/extra.py"))
+        self.write_graph()
+        snapshot = capture_qualification(self.root, self.bundle)
+        (self.root / "src/extra.py").write_text("x = 2\n")
+        assessment = assess_qualification(self.root, self.bundle, snapshot)
+        self.assertFalse(assessment["evidence_current"])
+        self.assertIn("changed inputs need dependency coverage review", assessment["reasons"])
+
     def test_declared_graph_requires_known_edges_and_all_required_checks(self) -> None:
         self.graph["edges"].append({"source": "missing", "target": "test"})
         self.write_graph()
