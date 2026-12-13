@@ -244,6 +244,17 @@ def main(argv: list[str] | None = None) -> int:
     weight_chain_plan.add_argument("--netuid", type=int, required=True)
     weight_chain_plan.add_argument("--input", required=True, help="JSON object containing scores, or '-' for stdin")
     weight_chain_plan.add_argument("--json", action="store_true")
+    weight_apply = weight_actions.add_parser(
+        "apply-local", help="review and human-approve a zero-fee localnet weight operation"
+    )
+    weight_apply.add_argument("--project", default=None)
+    weight_apply.add_argument("--netuid", type=int, required=True)
+    weight_apply.add_argument("--input", required=True, help="JSON object containing scores, or '-' for stdin")
+    weight_apply.add_argument("--wallet", required=True, help="local wallet name")
+    weight_apply.add_argument("--hotkey", required=True, help="wallet hotkey name")
+    weight_apply.add_argument("--wallet-path", default="~/.bittensor/wallets")
+    weight_apply.add_argument("--confirm-digest", help="exact sha256 digest from the reviewed first invocation")
+    weight_apply.add_argument("--json", action="store_true")
     starter = sub.add_parser("starter", help="inspect, evaluate or serve a deterministic CPU starter")
     starter_actions = starter.add_subparsers(dest="starter_action", required=True)
     starter_list = starter_actions.add_parser("list", help="list the CPU starters")
@@ -492,21 +503,66 @@ def main(argv: list[str] | None = None) -> int:
                 if not isinstance(payload, dict) or set(payload) != {"scores", "max_weight"}:
                     raise ContractError("weight input must contain only scores and max_weight fields")
                 result = plan_bounded_weights(payload["scores"], max_weight=payload["max_weight"])
-            else:
+            elif args.weight_action == "chain-plan":
                 if not isinstance(payload, dict) or set(payload) != {"scores"}:
                     raise ContractError("chain-plan input must contain only a scores field")
                 result = plan_local_weights(_project_root(args.project), args.netuid, payload["scores"])
+            else:
+                if not isinstance(payload, dict) or set(payload) != {"scores"}:
+                    raise ContractError("apply-local input must contain only a scores field")
+                from fettle.chain_weights import apply_local_weights
+
+                result = apply_local_weights(
+                    _project_root(args.project),
+                    netuid=args.netuid,
+                    scores=payload["scores"],
+                    wallet_name=args.wallet,
+                    hotkey_name=args.hotkey,
+                    wallet_path=Path(args.wallet_path),
+                    confirm_digest=args.confirm_digest,
+                )
         except (OSError, ContractError) as exc:
-            print(f"Weight plan rejected: {exc}", file=sys.stderr)
+            print(f"Weight operation rejected: {exc}", file=sys.stderr)
             return 2
         if args.json:
             _print_json(result)
         else:
-            print(f"{result['policy']}: unsigned plan; sum={result['sum']}; max={result['max_weight']}")
-            for row in result["weights"]:
-                print(f"UID {row['uid']:<5} score={row['score']:<8} weight={row['weight']}")
-            print("Network: not selected; chain operation: not submitted.")
-        return 0
+            if args.weight_action == "apply-local":
+                print(f"Status: {result['status']}; network: local; dispatch: {result['dispatch']}")
+                if result.get("endpoint"):
+                    print(f"Endpoint: {result['endpoint']}; genesis: {result.get('genesis_hash')}")
+                print(f"Netuid: {result['netuid']}")
+                sdk_plan = result.get("sdk_plan", {})
+                if sdk_plan.get("signer_address"):
+                    print(f"Signer: {args.wallet}/{args.hotkey} ({sdk_plan['signer_address']})")
+                if "fee_tao" in sdk_plan:
+                    print(f"Quoted fee: {sdk_plan['fee_tao']} TAO; warnings: {len(sdk_plan.get('warnings', []))}; violations: {len(sdk_plan.get('violations', []))}")
+                for row in result.get("weights", []):
+                    print(f"UID {row['uid']:<5} score={row['score']:<8} weight={row['weight']}")
+                if result.get("approval_digest"):
+                    print(f"Approval digest: {result['approval_digest']}")
+                if result["status"] == "approval-required":
+                    print("Review the plan, then repeat the command with --confirm-digest and this exact digest.")
+                elif result["status"] == "verified-localnet":
+                    print("Finalized local chain readback matches the approved weights.")
+                elif result["status"] == "submitted-pending":
+                    print("A finalized commit exists; weight reveal/application is still pending.")
+                elif result["status"] == "blocked":
+                    print("SDK policy blocked this plan; no chain write was submitted.")
+                elif result.get("error"):
+                    print(result["error"])
+            else:
+                print(f"{result['policy']}: unsigned plan; sum={result['sum']}; max={result['max_weight']}")
+                for row in result["weights"]:
+                    print(f"UID {row['uid']:<5} score={row['score']:<8} weight={row['weight']}")
+                print("Network: not selected; chain operation: not submitted.")
+        if args.weight_action != "apply-local":
+            return 0
+        if result["status"] in {"approval-required", "verified-localnet", "submitted-pending"}:
+            return 0
+        if result["status"] in {"submission-outcome-unknown", "submitted-unreconciled"}:
+            return 4
+        return 2
     if args.command == "starter":
         if args.starter_action == "list":
             result = list_starters()

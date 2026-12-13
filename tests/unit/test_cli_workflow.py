@@ -53,6 +53,20 @@ class CliWorkflowTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertIn("bind this local project", result.stderr)
 
+    def test_local_weight_dispatch_fails_closed_before_chain_binding(self) -> None:
+        with tempfile.TemporaryDirectory() as parent:
+            root = Path(parent) / "unbound"
+            created = self.call("init", str(root), "--name", "Unbound", "--id", "unbound_local")
+            self.assertEqual(created.returncode, 0, created.stderr)
+            result = self.call(
+                "weights", "apply-local", "--project", str(root), "--netuid", "2",
+                "--input", '{"scores":{"1":"1"}}', "--wallet", "disposable",
+                "--hotkey", "owner", "--wallet-path", str(Path(parent) / "wallets"), "--json",
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("bind this local project", result.stderr)
+            self.assertFalse((Path(parent) / "wallets").exists())
+
     def test_cli_project_editor_draft_and_portable_export(self) -> None:
         with tempfile.TemporaryDirectory() as parent:
             root = Path(parent) / "real-project"

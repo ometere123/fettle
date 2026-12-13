@@ -2,7 +2,7 @@
 
 Fettle is an open-source developer operating system for building and operating Bittensor software. Its shared core is a versioned project manifest, a provenance-aware Intelligence Graph, an allowlisted runner protocol, typed traces and portable evidence. The CLI and Studio are views over those same contracts.
 
-The repository has shared contracts, a local project/editor slice, deterministic CPU starters and real localnet feasibility evidence. The fast-block genesis has a real signed process round but no applied weight readback or registered axon. A separate slow-block genesis has an active subnet and registered/staked CPU participants; its weight attempt was rejected because the validator permit is not yet set. Native service publication/call was verified on an earlier disposable localnet genesis. These chain states are labeled separately. Public deployment, independent reproduction and developer feedback remain open. See [PROGRESS.md](PROGRESS.md), [EVIDENCE.md](EVIDENCE.md) and [BLOCKERS.md](BLOCKERS.md) for exact status.
+The repository has shared contracts, a local project/editor slice, deterministic CPU starters and real localnet feasibility evidence. A fast-block genesis has a real signed process round but no applied weight readback or registered axon. On a separate slow-block genesis, an authorized disposable validator set a weight that was verified at finality; native service publication and call were verified on another disposable localnet genesis. These chain states are labeled separately. Public deployment, independent reproduction and developer feedback remain open. See [PROGRESS.md](PROGRESS.md), [EVIDENCE.md](EVIDENCE.md) and [BLOCKERS.md](BLOCKERS.md) for exact status.
 
 ## Start
 
@@ -75,7 +75,21 @@ fettle weights chain-plan --project ../my-subnet --netuid 2 --input '{"scores":{
 
 Local binding rejects non-loopback endpoints, non-local projects and a changed genesis. The chain plan records its finalized block/hash, parameter digest and project manifest digest. It does not access a wallet, spend Gamma or submit weights. Testnet and mainnet chain-plan reads are not enabled by this command yet.
 
-The deterministic project and evidence contracts do not require an AI provider, API key or wallet. Chain execution requires Docker and the pinned official localnet image. The runner protocol blocks unattended mainnet writes; Fettle does not yet expose a chain mutation command.
+`apply-local` adds a two-step, local-only path through the official SDK. The first invocation quotes the SDK operation under a 0-TAO policy, identifies the local chain and prints a review digest without loading a private key. After reviewing the chain, netuid, weights, signer names and fee quote, repeat the exact command with `--confirm-digest sha256:...`. Fettle rechecks the digest, submits once without retries, waits for finality, then reads the signing hotkey's applied weights and pending commits. If the process loses the RPC response, it reports an unknown outcome and instructs you to read chain state before retrying.
+
+```bash
+fettle weights apply-local --project ../my-subnet --netuid 2 \
+  --input '{"scores":{"1":"1"}}' --wallet localnet-alice --hotkey owner \
+  --wallet-path .runtime/wallets --json
+# Review the approval_digest and operation details in the output, then:
+fettle weights apply-local --project ../my-subnet --netuid 2 \
+  --input '{"scores":{"1":"1"}}' --wallet localnet-alice --hotkey owner \
+  --wallet-path .runtime/wallets --confirm-digest sha256:... --json
+```
+
+The command accepts loopback localnet projects only, requires the pinned SDK and a zero-fee quote, and does not expose remote-network or Gamma operations. The wallet path is local and never included in the review output. This command does not support commit/reveal yet; the result is either applied direct weights, a pending on-chain commit, or an explicit unreconciled state.
+
+The deterministic project and evidence contracts do not require an AI provider, API key or wallet. Chain execution requires Docker and the pinned official localnet image. The runner protocol blocks unattended mainnet writes; the only current mutation command is gated to a human-approved, zero-fee loopback localnet operation.
 
 To manage the pinned, loopback-only Subtensor localnet:
 
